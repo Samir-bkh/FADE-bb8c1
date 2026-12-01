@@ -1,82 +1,91 @@
 /*
- * FADE — catalogue.
- * Pour ajouter un produit : copiez un bloc, changez l'id (lettres, chiffres, tirets),
- * le nom, le prix… "kind" choisit le visuel dessiné automatiquement :
- * nozzle (flacon applicateur), jar (pot), dropper (compte-gouttes), tall (flacon),
- * spray (vaporisateur), box (coffret). "image" remplace le visuel par une photo.
+ * FADE — catalogue. C'est le seul fichier à modifier pour changer un produit ou un prix.
+ * Les prix sont recalculés côté serveur à partir de ce fichier.
  */
 (function (g) {
+var M = "assets/img/m/";
 g.FADE_CATEGORIES = [
-  { id: "coloration", label: "Coloration", desc: "Semi-permanente, pigments riches." },
-  { id: "accessoire", label: "Accessoires", desc: "Le matériel du salon." },
-  { id: "coffret", label: "Packs", desc: "Les essentiels en lot." }
+  { id: "coffret", label: "Kits et packs" },
+  { id: "accessoire", label: "Airbrush" },
+  { id: "coloration", label: "Coloration" }
 ];
+
+var USAGE_AIR = [
+  "Chargez l'airbrush avant la première utilisation.",
+  "Remplissez le flacon de coloration FADE et vissez-le sur l'appareil.",
+  "Masquez le bord avec une carte ou un pochoir, puis pulvérisez à 5–10 cm par petites touches.",
+  "Après usage, pulvérisez un peu d'eau claire pour nettoyer la buse."
+];
+var ALLERGIE = "Faites un test d'allergie 48 h avant chaque application. Évitez le contact avec les yeux et n'appliquez pas sur une peau lésée. Lisez l'étiquette avant usage.";
 
 g.FADE_PRODUCTS = [
   {
-    id: "coloration-noir",
-    name: "Coloration semi-permanente Noir",
-    label: ["COLORATION", "SEMI-PERMANENTE"],
-    variant: "NOIR",
-    category: "coloration",
-    price: 30,
-    size: "60 ml · 2.0 fl.oz",
-    kind: "nozzle",
-    images: ["assets/img/products/coloration-noir-60ml.jpg"],
-    badge: "Best-seller",
-    featured: true,
-    claims: ["Pigments riches", "Résultat naturel", "Longue tenue"],
-    desc: "La coloration utilisée au salon pour redessiner un contour, densifier une barbe ou intensifier un dégradé. Son embout fin permet un tracé précis, ligne par ligne.",
-    usage: [
-      "Produit déjà mélangé, prêt à l'emploi.",
-      "Appliquer directement à l'aide de l'embout.",
-      "Pas besoin de rincer."
-    ],
-    info: "Usage professionnel – Barber supply. Composition complète indiquée sur l'emballage."
-  },
-  {
-    id: "pack-4-colorations",
-    name: "Pack 4 Colorations Noir",
-    label: ["PACK", "4 COLORATIONS"],
-    variant: "NOIR",
+    id: "kit-airbrush",
+    name: "Kit Airbrush",
     category: "coffret",
-    price: 100,
-    compareAt: 120,
-    size: "4 × 60 ml",
-    kind: "box",
-    images: ["assets/img/products/coloration-noir-60ml.jpg"],
-    badge: "-17 %",
-    featured: true,
-    claims: ["4 flacons", "Économie", "Idéal pour les pros"],
-    desc: "Quatre flacons de coloration semi-permanente Noir 60 ml à prix réduit. Le bon format pour les barbiers ou pour ne jamais tomber à court.",
-    usage: [
-      "Contient : 4 × Coloration semi-permanente Noir 60 ml.",
-      "Produit déjà mélangé : appliquer directement, pas besoin de rincer."
-    ],
-    info: "Voir la fiche Coloration semi-permanente Noir pour le détail d'utilisation."
+    price: 99,
+    compareAt: 110,
+    size: "Airbrush + coloration Noir 60 ml",
+    image: M + "kit.webp",
+    images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
+    video: "demo",
+    badge: "11 € d'économie",
+    promise: "Tout ce qu'il faut pour densifier votre barbe et tracer vos contours.",
+    desc: "L'airbrush sans fil et la coloration noire utilisés sur nos clients au salon. Vous remplissez, vous masquez, vous pulvérisez.",
+    benefits: ["Comble visuellement les zones clairsemées de la barbe", "Contours nets avec une simple carte en guise de pochoir", "Prêt à l'emploi : ni mélange, ni rinçage"],
+    included: ["1 airbrush FADE sans fil, rechargeable en USB, avec son flacon", "1 coloration semi-permanente Noir 60 ml"],
+    usage: USAGE_AIR,
+    warning: ALLERGIE
   },
   {
     id: "airbrush",
     name: "Airbrush FADE",
-    label: ["AIRBRUSH", "SANS FIL"],
-    variant: "NOIR & OR",
     category: "accessoire",
     price: 80,
-    size: "Livré avec son flacon",
-    kind: "spray",
-    images: ["assets/img/products/airbrush.jpg"],
-    badge: "Nouveau",
-    featured: true,
-    claims: ["Pulvérisation fine", "Sans fil", "Finition salon"],
-    desc: "L'airbrush sans fil utilisé au salon pour les finitions : il pulvérise la coloration en un voile fin et régulier pour densifier une barbe, renforcer un contour ou fondre un dégradé, avec un rendu naturel. Rechargeable, il se prend en main comme un pistolet et se recharge en USB.",
-    usage: [
-      "Charger l'airbrush avant la première utilisation.",
-      "Remplir le flacon avec la coloration FADE et le visser sur l'appareil.",
-      "Tenir l'airbrush à 5–10 cm de la zone et pulvériser par petites touches, en construisant l'intensité progressivement.",
-      "Utiliser un pochoir ou un peigne pour un contour net.",
-      "Rincer le flacon et faire pulvériser un peu d'eau claire après chaque utilisation pour nettoyer la buse."
-    ],
-    info: "Usage professionnel – Barber supply."
+    size: "Sans fil, livré avec son flacon",
+    image: M + "airbrush.webp",
+    images: [M + "airbrush.webp", M + "geste-pochoir.webp", M + "geste-fini.webp"],
+    video: "demo",
+    promise: "Un voile fin et régulier, sans compresseur ni câble.",
+    desc: "Il pulvérise la coloration en brume fine pour densifier une barbe, renforcer un contour ou fondre un dégradé.",
+    benefits: ["Sans fil et rechargeable en USB", "Vous construisez l'intensité par petites touches", "Se nettoie à l'eau claire"],
+    included: ["1 airbrush FADE sans fil", "1 flacon à visser", "La coloration est vendue séparément ou dans le kit"],
+    usage: USAGE_AIR
+  },
+  {
+    id: "coloration-noir",
+    name: "Coloration Noir 60 ml",
+    category: "coloration",
+    price: 30,
+    size: "Semi-permanente, 60 ml",
+    image: M + "coloration.webp",
+    images: [M + "coloration.webp", M + "apres.webp", M + "geste-fini.webp"],
+    video: "test-serviette",
+    promise: "Le noir profond du salon, avec un embout fin pour tracer ligne par ligne.",
+    desc: "Coloration semi-permanente pour barbe et cheveux. À l'embout ou à l'airbrush, elle redessine un contour et densifie une barbe.",
+    benefits: ["Déjà mélangée, prête à l'emploi", "Sans rinçage", "S'estompe au fil des lavages, en général en 2 à 3 semaines"],
+    included: ["1 flacon de coloration semi-permanente Noir 60 ml avec embout"],
+    usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez directement à l'embout, ou à l'airbrush FADE.", "Pas besoin de rincer."],
+    warning: ALLERGIE
+  },
+  {
+    id: "pack-4-colorations",
+    name: "Pack 4 colorations Noir",
+    category: "coffret",
+    price: 100,
+    compareAt: 120,
+    size: "4 × 60 ml, soit 25 € le flacon",
+    image: M + "pack.webp",
+    images: [M + "pack.webp", M + "coloration.webp"],
+    video: "test-brosse",
+    badge: "20 € d'économie",
+    pro: true,
+    promise: "Le format des barbiers : 25 € le flacon au lieu de 30 €.",
+    desc: "Quatre flacons de coloration semi-permanente Noir, pour les salons ou pour ne jamais tomber à court.",
+    benefits: ["25 € le flacon au lieu de 30 €", "Livraison offerte", "Même formule prête à l'emploi"],
+    included: ["4 flacons de coloration semi-permanente Noir 60 ml"],
+    usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez à l'embout ou à l'airbrush FADE.", "Pas besoin de rincer."],
+    warning: ALLERGIE
   }
 ];
 if (typeof module === "object" && module.exports) module.exports = { categories: g.FADE_CATEGORIES, products: g.FADE_PRODUCTS };

@@ -6,7 +6,6 @@ import CFG from "../../assets/js/config.js";
 import { stripe, json } from "../lib/stripe.mjs";
 
 const cents = (n) => Math.round(n * 100);
-const clean = (s, max = 200) => String(s || "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
 
 export default async (req) => {
   if (req.method !== "POST") return json({ error: "Méthode non autorisée" }, 405);
@@ -25,25 +24,23 @@ export default async (req) => {
   }
   if (!lines.length) return json({ error: "Votre panier est vide." }, 400);
 
-  const ship = CFG.shipping.find((s) => s.id === body.shipping) || CFG.shipping[0];
+  const ship = CFG.shipping.find((s) => s.id === body.shipping) || CFG.shipping.find((s) => s.needsAddress);
   const subtotal = lines.reduce((s, l) => s + l.p.price * l.qty, 0);
   const shipCost = ship.price > 0 && CFG.freeShippingFrom && subtotal >= CFG.freeShippingFrom ? 0 : ship.price;
 
   const origin = process.env.URL || new URL(req.url).origin;
-  const c = body.customer || {};
-  const orderNo = clean(body.orderNo, 40) || "FADE-" + Date.now().toString(36).toUpperCase();
-  const note = clean(c.note, 450);
+  const orderNo = "FADE-" + Date.now().toString(36).toUpperCase();
 
+  // Stripe collecte e-mail, adresse et téléphone : le client ne saisit rien deux fois.
   const params = {
     mode: "payment",
     locale: "fr",
     success_url: `${origin}/merci.html?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${origin}/commande.html?annule=1`,
+    cancel_url: `${origin}/boutique.html?annule=1`,
     client_reference_id: orderNo,
-    customer_email: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email || "") ? clean(c.email, 120) : undefined,
     phone_number_collection: { enabled: true },
     billing_address_collection: "auto",
-    line_items: lines.map((l, i) => ({
+    line_items: lines.map((l) => ({
       quantity: l.qty,
       price_data: {
         currency: "eur",
@@ -51,6 +48,7 @@ export default async (req) => {
         product_data: {
           name: l.p.name,
           description: l.p.size,
+          images: origin.startsWith("https://") ? [`${origin}/${l.p.image}`] : undefined,
           metadata: { product_id: l.p.id }
         }
       }
@@ -62,16 +60,16 @@ export default async (req) => {
         fixed_amount: { amount: cents(shipCost), currency: "eur" }
       }
     }],
-    metadata: { commande: orderNo, livraison: ship.id, nom: clean(c.name, 100), telephone: clean(c.phone, 30), note },
+    metadata: { commande: orderNo, livraison: ship.id },
     payment_intent_data: {
       description: `Commande ${orderNo}`,
-      metadata: { commande: orderNo, livraison: ship.id }
+      metadata: { commande: orderNo, livraison: ship.id, articles: lines.map((l) => `${l.qty} x ${l.p.name}`).join(", ").slice(0, 480) }
     },
     custom_text: {
       submit: { message: ship.needsAddress ? "Expédition sous 48 h ouvrées après paiement." : "Nous vous contactons pour fixer le créneau de retrait au salon." }
     }
   };
-  if (ship.needsAddress) params.shipping_address_collection = { allowed_countries: ["FR"] };
+  if (ship.needsAddress) params.shipping_address_collection = { allowed_countries: CFG.countries || ["FR"] };
 
   try {
     const session = await stripe("POST", "checkout/sessions", params);

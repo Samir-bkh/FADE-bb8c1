@@ -18,52 +18,48 @@ g.FADE_CONFIG = {
   // Canaux de réception des commandes ----------------------------------
   // Instagram : utilisé par défaut (fonctionne sans autre réglage).
   instagram: "jesuispassechezsouf",
-  // WhatsApp : numéro au format international SANS "+" ni espaces, ex. "33612345678".
-  // Laisser vide pour masquer le bouton WhatsApp.
-  whatsapp: "",
   // E-mail de réception, ex. "commandes@fade-barbers.fr". Vide = masqué.
   email: "jesuispassechezsouf@gmail.com",
-  // Optionnel : URL d'un formulaire Formspree (https://formspree.io) pour recevoir
-  // chaque commande automatiquement par e-mail, ex. "https://formspree.io/f/abcdwxyz".
-  formEndpoint: "",
 
   // Statistiques de visite (Umami Cloud, gratuit, sans cookie) ----------
   // Créer un compte sur https://cloud.umami.is, ajouter le site, puis coller ici
   // le "Website ID" (ex. "a1b2c3d4-...."). Vide = statistiques désactivées.
   umamiWebsiteId: "e9e9e044-a677-4ae9-b4c5-573c974ef192",
 
+  // Téléphone et salon
+  phone: "07 60 33 55 10",
+  salon: {
+    name: "Je suis passé chez Souf",
+    street: "1 allée François Truffaut",
+    city: "74100 Annemasse",
+    maps: "https://www.google.com/maps/search/?api=1&query=1+all%C3%A9e+Fran%C3%A7ois+Truffaut+74100+Annemasse",
+    planity: "https://www.planity.com/je-suis-passe-chez-souf-74100-annemasse",
+    // Note relevée sur Planity le 1er décembre 2026 : avis sur le SALON, à mettre à jour de temps en temps.
+    rating: "4,9",
+    reviews: 448
+  },
+
   // Livraison -----------------------------------------------------------
   currency: "EUR",
   freeShippingFrom: 60, // livraison offerte dès ce montant (€). 0 = désactivé.
+  countries: ["FR"], // ajouter "CH" pour ouvrir la Suisse
   shipping: [
-    {
-      id: "retrait",
-      label: "Retrait au salon",
-      desc: "Chez jesuispassechezsouf. On vous confirme le créneau par message.",
-      price: 0,
-      needsAddress: false
-    },
-    {
-      id: "livraison",
-      label: "Livraison à domicile",
-      desc: "Colissimo suivi, 2 à 4 jours ouvrés en France métropolitaine.",
-      price: 5.9,
-      needsAddress: true
-    }
-  ],
-  payment: [
-    { id: "carte", label: "Carte bancaire, Apple Pay, Google Pay", desc: "Paiement 100 % sécurisé par Stripe (3D Secure). Vos données bancaires ne transitent jamais par ce site.", online: true },
-    { id: "remise", label: "Paiement au retrait", desc: "Espèces ou carte au salon.", only: "retrait" }
+    { id: "livraison", label: "Livraison à domicile", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true },
+    { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false }
   ],
 
-  // Mentions légales (à compléter avant mise en ligne définitive) -------
+  // Mentions légales ----------------------------------------------------
   legal: {
     company: "JE SUIS PASSE CHEZ SOUF",
     status: "SAS",
     siret: "899 751 150 00025",
     address: "1 allée François Truffaut, 74100 Annemasse, France",
     publisher: "Sofiane Boukhdimi",
-    host: "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA — www.netlify.com"
+    host: "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA — www.netlify.com",
+    // À COMPLÉTER : nom, adresse et site du médiateur de la consommation.
+    mediator: "",
+    // À COMPLÉTER : composition INCI de la coloration (recopier l'étiquette).
+    inci: ""
   }
 };
 if (typeof module === "object" && module.exports) module.exports = g.FADE_CONFIG;
