@@ -7,7 +7,7 @@
 g.FADE_CONFIG = {
   brand: "FADE",
   // Adresse publique du site (sans "/" final). Sur Cloudflare, la variable SITE_URL la remplace.
-  siteUrl: "https://fade-barbers.pages.dev",
+  siteUrl: "https://fade-barbers.fr",
 
   // Paiement en ligne sécurisé par Stripe (carte, Apple Pay, Google Pay).
   // Nécessite la variable STRIPE_SECRET_KEY sur l'hébergeur (voir README).
