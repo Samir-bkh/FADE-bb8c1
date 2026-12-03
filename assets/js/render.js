@@ -65,8 +65,8 @@
     });
     slides.splice(1, 0, '<div class="slide">' + clip(p.video, "", "clip--fill") + "</div>");
     var inci = p.warning ? '<details class="acc"><summary>Composition et précautions</summary><p>' + (CFG.legal.inci ? "<b>Ingrédients :</b> " + esc(CFG.legal.inci) + "<br>" : 'La liste des ingrédients figure sur l\'étiquette. Nous vous l\'envoyons avant achat sur simple demande : <a href="mailto:' + CFG.email + '?subject=Composition%20coloration">' + CFG.email + "</a>.<br>") + esc(p.warning) + "</p></details>" : "";
-    var others = all.filter(function (x) { return x.id !== p.id; }).slice(0, 3);
-    return '<div class="pdp"><div class="gallery"><div class="slides" id="slides" tabindex="0" aria-label="Photos et vidéo">' + slides.join("") + '</div><div class="dots" aria-hidden="true">' + slides.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div></div>" +
+    var others = all.filter(function (x) { return x.id !== p.id && !x.hidden; }).slice(0, 3);
+    return '<div class="pdp"><div class="gallery">' + (p.badge ? '<span class="tag tag--pdp">' + esc(p.badge) + "</span>" : "") + '<div class="slides" id="slides" tabindex="0" aria-label="Photos et vidéo">' + slides.join("") + '</div><div class="dots" aria-hidden="true">' + slides.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div></div>" +
       '<div class="pdp-info"><div class="pdp-head"><h1>' + esc(p.name) + '</h1>' + price(p) + "</div>" +
       '<p class="ship-line">' + shipLine(p, CFG) + "</p>" +
       '<p class="promise">' + esc(p.promise) + "</p>" +

@@ -8,7 +8,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const DIST = path.join(ROOT, "dist");
 const CFG = require(path.join(ROOT, "assets/js/config.js"));
-const { products } = require(path.join(ROOT, "assets/js/products.js"));
+const products = require(path.join(ROOT, "assets/js/products.js")).products.filter((p) => !p.hidden);
 const R = require(path.join(ROOT, "assets/js/render.js"));
 const SITE = (process.env.SITE_URL || CFG.siteUrl || "").replace(/\/$/, "");
 const today = new Date().toISOString().slice(0, 10);
@@ -128,7 +128,7 @@ for (const p of products) {
   }));
 }
 /* Anciens liens */
-write("_redirects", "/produit.html /boutique.html 301\n/commande.html /boutique.html 301\n");
+write("_redirects", "/produit.html /boutique.html 301\n/commande.html /boutique.html 301\n" + require(path.join(ROOT, "assets/js/products.js")).products.filter((p) => p.hidden).map((p) => `/produit-${p.id}.html /boutique.html 302\n`).join(""));
 /* En-têtes de sécurité pour Cloudflare (Netlify lit netlify.toml) */
 const toml = fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8");
 const hdr = (k) => (toml.match(new RegExp(k + ' = "((?:[^"\\\\]|\\\\.)*)"')) || [])[1].replace(/\\"/g, '"');

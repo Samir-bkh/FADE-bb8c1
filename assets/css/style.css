@@ -188,3 +188,5 @@ body[data-page="product"] .site-footer { padding-bottom: calc(110px + env(safe-a
 .confirm .totals { width: 100%; }
 .ba-set { display: grid; gap: 14px; max-width: 560px; width: 100%; }
 .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--steel); border-radius: 12px; padding: 4px; } .seg button { min-height: 46px; border: 0; border-radius: 9px; background: none; font-weight: 600; } .seg button[aria-pressed="true"] { background: #000; color: #fff; }
+.tag--pdp { z-index: 2; top: 14px; left: max(14px, var(--gut)); } @media (min-width: 900px) { .tag--pdp { left: 14px; } }
+.promo-link { text-decoration: none; } .promo-link b { color: var(--brass); }
