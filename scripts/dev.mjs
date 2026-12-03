@@ -37,6 +37,7 @@ http.createServer(async (req, res) => {
   let f = path.normalize(path.join(ROOT, "dist", decodeURIComponent(u.pathname)));
   if (!f.startsWith(path.join(ROOT, "dist"))) { res.writeHead(403); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, "index.html");
+  if (!fs.existsSync(f) && fs.existsSync(f + ".html")) f += ".html";
   let code = 200; if (!fs.existsSync(f)) { f = path.join(ROOT, "dist/404.html"); code = 404; }
   const size = fs.statSync(f).size, h = { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream", "Content-Security-Policy": csp, "Accept-Ranges": "bytes", "Cache-Control": "no-store" };
   const m = /bytes=(\d+)-(\d*)/.exec(req.headers.range || "");

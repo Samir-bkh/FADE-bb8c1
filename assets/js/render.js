@@ -12,7 +12,7 @@
   function price(p) { return '<span class="price">' + money(p.price) + (p.compareAt ? ' <s>' + money(p.compareAt) + "</s>" : "") + "</span>"; }
 
   function card(p, CFG) {
-    var url = "produit-" + p.id + ".html";
+    var url = "produit-" + p.id;
     return '<article class="card"><a class="card-media" href="' + url + '"><img src="' + p.image + '" alt="' + esc(p.name) + '" width="600" height="600" loading="lazy" decoding="async">' +
       (p.badge ? '<span class="tag">' + esc(p.badge) + "</span>" : "") + "</a>" +
       '<div class="card-body"><h3><a href="' + url + '">' + esc(p.name) + "</a></h3><p>" + esc(p.size) + "</p>" +
@@ -75,7 +75,7 @@
       '<ul class="facts"><li>Expédié sous 48 h ouvrées</li><li>Carte, Apple Pay ou Google Pay</li><li>Droit de rétractation de 14 jours</li></ul>' + rating(CFG) +
       '<div class="accs"><details class="acc" open><summary>Dans la boîte</summary><ul>' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></details>" +
       '<details class="acc"><summary>Mode d\'emploi</summary><ol>' + p.usage.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ol></details>" + inci +
-      '<details class="acc"><summary>Livraison et retours</summary><p>Colissimo suivi en France métropolitaine : 5,90 €, offert dès ' + money(CFG.freeShippingFrom) + ". Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal.html#livraison\">Conditions complètes</a></p></details></div></div></div>" +
+      '<details class="acc"><summary>Livraison et retours</summary><p>Colissimo suivi en France métropolitaine : 5,90 €, offert dès ' + money(CFG.freeShippingFrom) + ". Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal#livraison\">Conditions complètes</a></p></details></div></div></div>" +
       '<section class="band band--dark"><div class="wrap"><h2>On a essayé de l\'enlever.</h2>' + tests() + "</div></section>" +
       '<section class="band"><div class="wrap two"><div><h2>Avant, après.</h2><p class="lead">Même client, même séance au salon. Faites glisser.</p></div>' + compare() + "</div></section>" +
       '<section class="band band--grey"><div class="wrap narrow"><h2>Vos questions</h2>' + faq(FAQ) + "</div></section>" +

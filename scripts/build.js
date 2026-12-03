@@ -13,6 +13,7 @@ const R = require(path.join(ROOT, "assets/js/render.js"));
 const SITE = (process.env.SITE_URL || CFG.siteUrl || "").replace(/\/$/, "");
 const today = new Date().toISOString().slice(0, 10);
 const esc = R.esc;
+const pretty = (p) => p.replace(/(^|\/)index\.html$/, "$1").replace(/\.html$/, "");
 const abs = (p) => `${SITE}/${p}`;
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`;
 const byId = (id) => products.find((p) => p.id === id);
@@ -21,7 +22,8 @@ fs.mkdirSync(DIST, { recursive: true });
 for (const f of fs.readdirSync(DIST)) fs.rmSync(path.join(DIST, f), { recursive: true, force: true });
 fs.cpSync(path.join(ROOT, "assets"), path.join(DIST, "assets"), { recursive: true });
 fs.copyFileSync(path.join(ROOT, "manifest.webmanifest"), path.join(DIST, "manifest.webmanifest"));
-const write = (f, s) => fs.writeFileSync(path.join(DIST, f), s);
+const PAGE_LINK = /(href=")(?!https?:|mailto:|tel:|#|\/\/)([\w-]+)\.html(?=[#"?])/g;
+const write = (f, s) => fs.writeFileSync(path.join(DIST, f), f.endsWith(".html") ? s.replace(PAGE_LINK, (_, a, n) => a + (n === "index" ? "/" : n)) : s);
 
 const LOGO = '<svg class="logo" viewBox="0 0 300 72" role="img" aria-label="FADE"><g fill="currentColor" fill-rule="evenodd"><path d="M0 0h52v12H12v19h34v11H12v30H0z"/><path d="M62 72 100 0l38 72h-14L100 26.5 76 72z"/><path d="M152 0h30a36 36 0 0 1 0 72h-30zM164 12v48h18a24 24 0 0 0 0-48z"/><path d="M232 0h68v12h-68zM232 30h68v12h-68zM232 60h68v12h-68z"/></g></svg>';
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${d}</svg>`;
@@ -29,7 +31,7 @@ const ICON = { menu: svg('<path d="M3 8h18M3 16h18"/>'), bag: svg('<path d="M5 8
 const NAV = [["produit-kit-airbrush.html", "Le kit"], ["boutique.html", "Boutique"], ["a-propos.html", "Le salon"], ["contact.html", "Contact"]];
 
 function layout({ file, title, desc, page, main, head = "", noindex, product, image = "assets/img/og.jpg", preload = "" }) {
-  const url = file === "index.html" ? `${SITE}/` : abs(file);
+  const url = abs(pretty(file));
   const base = file === "404.html" ? '<base href="/">\n' : "";
   const nav = NAV.map(([h, l]) => `<a href="${h}"${h === file ? ' aria-current="page"' : ""}>${l}</a>`).join("");
   return `<!doctype html>
@@ -116,7 +118,7 @@ for (const p of products) {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.id, description: p.desc, image: p.images.map(abs),
     brand: { "@type": "Brand", name: "FADE Barbers" },
     offers: {
-      "@type": "Offer", url: abs(file), priceCurrency: "EUR", price: p.price.toFixed(2), availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
+      "@type": "Offer", url: abs(pretty(file)), priceCurrency: "EUR", price: p.price.toFixed(2), availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
       shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: String(p.price >= CFG.freeShippingFrom ? 0 : ship.price), currency: "EUR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" }, deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" } } },
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "FR", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" }
     }
@@ -135,7 +137,7 @@ const hdr = (k) => (toml.match(new RegExp(k + ' = "((?:[^"\\\\]|\\\\.)*)"')) || 
 write("_headers", "/*\n" + ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy", "Content-Security-Policy"].map((k) => `  ${k}: ${hdr(k)}`).join("\n") +
   "\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/img/*\n  Cache-Control: public, max-age=604800\n/assets/video/*\n  Cache-Control: public, max-age=604800\n");
 
-const urls = ["", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map(abs);
+const urls = ["index.html", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map((p) => abs(pretty(p)));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
 const left = fs.readdirSync(DIST).filter((f) => f.endsWith(".html")).filter((f) => /{{/.test(fs.readFileSync(path.join(DIST, f), "utf8")));

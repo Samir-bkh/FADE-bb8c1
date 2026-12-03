@@ -85,12 +85,12 @@
     if (!body) return;
     foot.hidden = !n;
     if (!n) {
-      body.innerHTML = '<div class="empty"><p>Votre panier est vide.</p><a class="btn" href="produit-kit-airbrush.html">Voir le kit</a></div>';
+      body.innerHTML = '<div class="empty"><p>Votre panier est vide.</p><a class="btn" href="produit-kit-airbrush">Voir le kit</a></div>';
     } else {
       var sub = subtotal(), s = ship(), sc = shipCost(s, sub);
       body.innerHTML = meter(sub) + cart.map(function (l) {
         var p = byId(l.id);
-        return '<div class="line"><img src="' + p.image + '" alt="" width="80" height="80"><div><div class="line-top"><a href="produit-' + p.id + '.html">' + esc(p.name) + "</a><b>" + money(p.price * l.qty) + "</b></div>" +
+        return '<div class="line"><img src="' + p.image + '" alt="" width="80" height="80"><div><div class="line-top"><a href="produit-' + p.id + '">' + esc(p.name) + "</a><b>" + money(p.price * l.qty) + "</b></div>" +
           '<div class="line-act"><div class="qty qty--sm"><button type="button" data-q="-1" data-id="' + p.id + '" aria-label="Diminuer">−</button><output>' + l.qty + '</output><button type="button" data-q="1" data-id="' + p.id + '" aria-label="Augmenter">+</button></div><button type="button" class="remove" data-remove="' + p.id + '">Retirer</button></div></div></div>';
       }).join("") + upsell();
       foot.innerHTML = '<div class="ship-pick" role="radiogroup" aria-label="Mode de réception">' + CFG.shipping.map(function (x) {
@@ -99,7 +99,7 @@
       }).join("") + "</div>" +
         '<p class="status-line err" id="pay-status" role="alert" hidden></p>' +
         '<button class="btn btn--buy btn--block" type="button" id="pay-btn">Payer ' + money(sub + sc) + "</button>" +
-        '<p class="pay-note">Apple Pay, Google Pay ou carte, sur la page sécurisée Stripe. En payant, vous acceptez les <a href="legal.html#cgv">conditions de vente</a>.</p>' +
+        '<p class="pay-note">Apple Pay, Google Pay ou carte, sur la page sécurisée Stripe. En payant, vous acceptez les <a href="legal#cgv">conditions de vente</a>.</p>' +
         "";
     }
     document.dispatchEvent(new CustomEvent("cart"));
@@ -239,7 +239,7 @@
   };
   pages.thanks = function () {
     var root = $("#thanks-root"), id = (location.search.match(/[?&]session_id=([^&]+)/) || [])[1];
-    function fail(msg) { root.innerHTML = "<h1>Commande introuvable</h1><p class=\"lead\">" + esc(msg) + '</p><a class="btn" href="contact.html">Nous contacter</a>'; }
+    function fail(msg) { root.innerHTML = "<h1>Commande introuvable</h1><p class=\"lead\">" + esc(msg) + '</p><a class="btn" href="contact">Nous contacter</a>'; }
     if (!id) return fail("Si vous venez de payer, votre reçu arrive par e-mail.");
     fetch("/api/order?session_id=" + encodeURIComponent(id)).then(function (r) { return r.json(); }).then(function (o) {
       if (o.error) return fail(o.error);
