@@ -6,8 +6,8 @@
 (function (g) {
 g.FADE_CONFIG = {
   brand: "FADE",
-  // Adresse publique du site (sans "/" final). Mise à jour automatique sur Netlify.
-  siteUrl: "https://fade-barbers.netlify.app",
+  // Adresse publique du site (sans "/" final). Sur Cloudflare, la variable SITE_URL la remplace.
+  siteUrl: "https://fade-barbers.pages.dev",
 
   // Paiement en ligne sécurisé par Stripe (carte, Apple Pay, Google Pay).
   // Nécessite la variable STRIPE_SECRET_KEY sur l'hébergeur (voir README).
@@ -55,7 +55,7 @@ g.FADE_CONFIG = {
     siret: "899 751 150 00025",
     address: "1 allée François Truffaut, 74100 Annemasse, France",
     publisher: "Sofiane Boukhdimi",
-    host: "Netlify, Inc., 101 2nd Street, San Francisco, CA 94105, USA — www.netlify.com",
+    host: "Cloudflare, Inc., 101 Townsend St, San Francisco, CA 94107, USA — www.cloudflare.com",
     // À COMPLÉTER : nom, adresse et site du médiateur de la consommation.
     mediator: "",
     // À COMPLÉTER : composition INCI de la coloration (recopier l'étiquette).

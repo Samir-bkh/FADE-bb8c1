@@ -100,7 +100,7 @@
         '<p class="status-line err" id="pay-status" role="alert" hidden></p>' +
         '<button class="btn btn--buy btn--block" type="button" id="pay-btn">Payer ' + money(sub + sc) + "</button>" +
         '<p class="pay-note">Apple Pay, Google Pay ou carte, sur la page sécurisée Stripe. En payant, vous acceptez les <a href="legal.html#cgv">conditions de vente</a>.</p>' +
-        (s.id === "retrait" ? '<a class="pay-alt" href="commande.html">Réserver et payer au salon</a>' : "");
+        "";
     }
     document.dispatchEvent(new CustomEvent("cart"));
   }
@@ -224,44 +224,18 @@
     if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { $("#sticky-buy").classList.toggle("show", !en[0].isIntersecting && en[0].boundingClientRect.top < 0); }).observe($("#buy-row"));
   };
 
-  /* Envoi d'un formulaire Netlify sans quitter la page */
-  function bindForm(form, onOk, prepare) {
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      var btn = $("button[type=submit]", form), msg = $(".status-line", form), label = btn.textContent;
-      if (prepare) prepare();
-      btn.disabled = true; btn.textContent = "Envoi…"; msg.hidden = true;
-      fetch(location.pathname, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams(new FormData(form)).toString() })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); onOk(); })
-        .catch(function () {
-          btn.disabled = false; btn.textContent = label; msg.hidden = false;
-          msg.textContent = "L'envoi n'a pas fonctionné et rien n'a été transmis. Réessayez, ou appelez-nous au " + CFG.phone + ".";
-        });
-    });
-  }
-  pages.checkout = function () {
-    var form = $("#reserve-form"), sum = $("#reserve-sum"), no = "FADE-" + Date.now().toString(36).toUpperCase(), done = false;
-    function draw() {
-      if (done) return;
-      if (!cart.length) { $("#reserve").innerHTML = '<div class="empty"><h1>Votre panier est vide</h1><a class="btn" href="boutique.html">Voir la boutique</a></div>'; return; }
-      sum.innerHTML = cart.map(function (l) { var p = byId(l.id); return "<div><span>" + l.qty + " × " + esc(p.name) + "</span><b>" + money(p.price * l.qty) + "</b></div>"; }).join("") + '<div class="grand"><span>À payer au salon</span><b>' + money(subtotal()) + "</b></div>";
-    }
-    document.addEventListener("cart", draw); draw();
-    if (!cart.length) return;
-    bindForm(form, function () {
-      track("commande-envoyee", { canal: "reservation", montant: subtotal() });
-      done = true;
-      $("#reserve").innerHTML = '<div class="confirm"><h1>Réservation envoyée</h1><p class="lead">Référence <b>' + no + "</b>. Nous vous contactons pour fixer le créneau. Vous payez sur place.</p><p>" + esc(CFG.salon.name) + "<br>" + CFG.salon.street + ", " + CFG.salon.city + '</p><a class="btn" href="' + CFG.salon.maps + '" target="_blank" rel="noopener">Itinéraire</a></div>';
-      cart = []; saveCart(); scrollTo(0, 0);
-    }, function () {
-      form.elements.reference.value = no;
-      form.elements.articles.value = cart.map(function (l) { return l.qty + " x " + byId(l.id).name; }).join(", ");
-      form.elements.total.value = money(subtotal());
-    });
-  };
   pages.withdraw = function () {
     var f = $("#withdraw-form"), ok = $("#withdraw-ok");
-    bindForm(f, function () { f.hidden = true; ok.hidden = false; scrollTo(0, 0); });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = function (n) { return f.elements[n].value.trim(); };
+      var txt = "Je vous notifie par la présente ma rétractation du contrat de vente portant sur la commande ci-dessous.\n\nNom : " + v("nom") + "\nCommande : " + v("commande") + "\nE-mail : " + v("email") + "\nArticles : " + (v("articles") || "toute la commande") + "\nDate : " + new Date().toLocaleDateString("fr-FR");
+      $("#withdraw-text").textContent = txt;
+      $("#withdraw-send").href = "mailto:" + CFG.email + "?subject=" + encodeURIComponent("Rétractation commande " + v("commande")) + "&body=" + encodeURIComponent(txt);
+      f.hidden = true; ok.hidden = false; scrollTo(0, 0);
+    });
+    $("#withdraw-send").addEventListener("click", function () { track("retractation", {}); });
+    $("#withdraw-edit").addEventListener("click", function () { ok.hidden = true; f.hidden = false; });
   };
   pages.thanks = function () {
     var root = $("#thanks-root"), id = (location.search.match(/[?&]session_id=([^&]+)/) || [])[1];

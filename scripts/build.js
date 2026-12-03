@@ -10,7 +10,7 @@ const DIST = path.join(ROOT, "dist");
 const CFG = require(path.join(ROOT, "assets/js/config.js"));
 const { products } = require(path.join(ROOT, "assets/js/products.js"));
 const R = require(path.join(ROOT, "assets/js/render.js"));
-const SITE = (process.env.URL || CFG.siteUrl || "").replace(/\/$/, "");
+const SITE = (process.env.SITE_URL || CFG.siteUrl || "").replace(/\/$/, "");
 const today = new Date().toISOString().slice(0, 10);
 const esc = R.esc;
 const abs = (p) => `${SITE}/${p}`;
@@ -93,7 +93,6 @@ const PAGES = {
   "contact.html": ["contact", "Contact et questions fréquentes, FADE", "Conseil produit, suivi de commande, tarif salon. Instagram, téléphone, e-mail."],
   "legal.html": ["legal", "Informations légales, FADE", "Mentions légales, conditions de vente et confidentialité."],
   "retractation.html": ["withdraw", "Se rétracter d'une commande, FADE", "Exercez votre droit de rétractation de 14 jours.", true],
-  "commande.html": ["checkout", "Réserver au salon, FADE", "Réservez et payez au salon.", true],
   "merci.html": ["thanks", "Merci, FADE", "Confirmation de commande.", true],
   "404.html": ["404", "Page introuvable, FADE", "Page introuvable.", true]
 };
@@ -129,7 +128,12 @@ for (const p of products) {
   }));
 }
 /* Anciens liens */
-write("_redirects", "/produit.html /boutique.html 301\n/guide/* /404.html 404\n");
+write("_redirects", "/produit.html /boutique.html 301\n/commande.html /boutique.html 301\n");
+/* En-têtes de sécurité pour Cloudflare (Netlify lit netlify.toml) */
+const toml = fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8");
+const hdr = (k) => (toml.match(new RegExp(k + ' = "((?:[^"\\\\]|\\\\.)*)"')) || [])[1].replace(/\\"/g, '"');
+write("_headers", "/*\n" + ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy", "Content-Security-Policy"].map((k) => `  ${k}: ${hdr(k)}`).join("\n") +
+  "\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/img/*\n  Cache-Control: public, max-age=604800\n/assets/video/*\n  Cache-Control: public, max-age=604800\n");
 
 const urls = ["", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map(abs);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);

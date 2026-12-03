@@ -22,7 +22,8 @@ if (!process.env.STRIPE_SECRET_KEY) {
   };
 }
 const api = {};
-for (const n of ["checkout", "order", "status"]) api[`/api/${n}`] = (await import(`../netlify/functions/${n}.mjs`)).default;
+const routes = await import("../lib/api.mjs");
+for (const n of ["checkout", "order", "status"]) api[`/api/${n}`] = (req) => routes[n](req, { STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY });
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".xml": "text/xml", ".txt": "text/plain" };
 const csp = (fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8").match(/Content-Security-Policy = "(.*)"/) || [])[1].replace("; upgrade-insecure-requests", "");
 http.createServer(async (req, res) => {

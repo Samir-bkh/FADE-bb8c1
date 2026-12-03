@@ -1,6 +1,6 @@
 # FADE Barbers, boutique en ligne
 
-Site statique (aucune dépendance npm) + paiement Stripe via des fonctions Netlify.
+Site statique (aucune dépendance npm) + paiement Stripe. Hébergement : Cloudflare Pages (gratuit). Le code marche aussi sur Netlify.
 
 - `pages/` : contenu des pages. `assets/js/products.js` : produits et prix. `assets/js/config.js` : livraison, salon, mentions.
 - `assets/js/render.js` : gabarits (fiche, carte, FAQ) utilisés par le build et le navigateur.
@@ -8,8 +8,11 @@ Site statique (aucune dépendance npm) + paiement Stripe via des fonctions Netli
 - `node scripts/dev.mjs` : aperçu sur http://localhost:8890. Sans `STRIPE_SECRET_KEY`, le paiement est simulé.
 - `docs/guide/` : guide interne, non publié.
 
+## Cloudflare Pages
+- Build : `node scripts/build.js` · dossier publié : `dist` · fonctions : `functions/` (logique dans `lib/api.mjs`).
+- Variables : `STRIPE_SECRET_KEY` (secrète) et `SITE_URL` (ex. https://fade-barbers.pages.dev).
+
 ## Avant mise en ligne
 1. `config.legal.inci` (composition) et `config.legal.mediator` (médiateur de la consommation).
-2. Netlify : *Forms* → activer la détection des formulaires, redéployer, puis ajouter une notification e-mail pour `reservation` et `retractation`. Tester les deux.
-3. Netlify : variable `STRIPE_SECRET_KEY`. Stripe : reçus e-mail, logo, domaine Apple Pay.
-4. Répondre à chaque rétractation par un accusé de réception e-mail.
+2. Stripe : reçus e-mail, logo, domaine Apple Pay.
+3. Répondre à chaque rétractation (reçue par e-mail) par un accusé de réception.
