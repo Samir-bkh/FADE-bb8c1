@@ -23,8 +23,8 @@ g.FADE_PRODUCTS = [
     id: "kit-airbrush",
     name: "Kit Airbrush",
     category: "coffret",
-    price: 99,
-    compareAt: 104.99, // airbrush 80 € + coloration 24,99 € achetés séparément
+    price: 89,
+    compareAt: 94.99, // airbrush 70 € + coloration 24,99 € achetés séparément
     size: "Airbrush + coloration Noir 60 ml",
     image: M + "kit.webp",
     images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
@@ -41,7 +41,9 @@ g.FADE_PRODUCTS = [
     id: "airbrush",
     name: "Airbrush FADE",
     category: "accessoire",
-    price: 80,
+    price: 70,
+    compareAt: 80, // prix pratiqué jusqu'au 03/12/2026
+    badge: "Promo -12 %",
     size: "Sans fil, livré avec son flacon",
     image: M + "airbrush.webp",
     images: [M + "airbrush.webp", M + "geste-pochoir.webp", M + "geste-fini.webp"],
