@@ -78,8 +78,15 @@ ${main}
 }
 
 const card = (p) => R.card(p, CFG);
+// Total annoncé avant le paiement : pas de mauvaise surprise sur la page Stripe.
+const livre = (p) => {
+  const s = CFG.shipping.find((x) => x.needsAddress);
+  return p.price >= CFG.freeShippingFrom ? "Livraison offerte" : `${R.money(Math.round((p.price + s.price) * 100) / 100)} livraison comprise, ou ${R.money(p.price)} en retrait au salon`;
+};
 const fill = (s) => s
   .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ))
+  .replace(/{{golfes}}/g, R.golfes()).replace(/{{zigzag}}/g, R.zigzag()).replace(/{{story:(\w+)}}/g, (_, n) => R.story(n))
+  .replace(/{{livre:([\w-]+)}}/g, (_, id) => livre(byId(id)))
   .replace(/{{cards}}/g, products.filter((p) => !p.pro).map(card).join("")).replace(/{{cardsall}}/g, products.map(card).join(""))
   .replace(/{{price:([\w-]+)}}/g, (_, id) => R.money(byId(id).price)).replace(/{{pricehtml:([\w-]+)}}/g, (_, id) => R.price(byId(id)))
   .replace(/{{clip:([\w-]+)}}/g, (_, n) => R.clip(n, { demo: "Application à l'airbrush", "test-serviette": "Frotté à la serviette", "test-brosse": "Brossé" }[n] || ""))
@@ -89,7 +96,7 @@ const fill = (s) => s
 
 /* Pages fixes */
 const PAGES = {
-  "index.html": ["home", "FADE Barbers : airbrush et coloration pour une barbe dense", "L'airbrush sans fil et la coloration semi-permanente des barbiers. Barbe densifiée, contours nets, sans mélange ni rinçage. Livraison offerte dès 60 €."],
+  "index.html": ["home", "FADE Barbers : combler les golfes et redessiner le contour", "La coloration noire des barbiers : golfes comblés, contour net, barbe densifiée. Sans greffe, effet temporaire. Livraison offerte dès 60 €."],
   "boutique.html": ["shop", "Boutique FADE : kit airbrush et coloration barbe", "Kit airbrush, airbrush sans fil et coloration noire pour barbe et contours. Livraison offerte dès 60 €, retrait gratuit à Annemasse."],
   "a-propos.html": ["about", "Le salon derrière FADE, Annemasse", "FADE est la marque de Je suis passé chez Souf, barbier à Annemasse."],
   "contact.html": ["contact", "Contact et questions fréquentes, FADE", "Conseil produit, suivi de commande, tarif salon. Instagram, téléphone, e-mail."],
@@ -101,7 +108,7 @@ const PAGES = {
 for (const [file, [page, title, desc, noindex]] of Object.entries(PAGES)) {
   let head = "", preload = "";
   if (page === "home") {
-    preload = "assets/img/m/poster-hero.webp";
+    preload = "assets/img/m/poster-golfes.webp";
     head = ld({ "@context": "https://schema.org", "@graph": [
       { "@type": "Organization", "@id": `${SITE}/#org`, name: "FADE Barbers", url: `${SITE}/`, logo: abs("assets/img/icon-512.png"), telephone: "+33760335510", address: { "@type": "PostalAddress", streetAddress: CFG.salon.street, postalCode: "74100", addressLocality: "Annemasse", addressCountry: "FR" }, sameAs: [`https://www.instagram.com/${CFG.instagram}/`] },
       { "@type": "WebSite", name: "FADE Barbers", url: `${SITE}/`, inLanguage: "fr-FR", publisher: { "@id": `${SITE}/#org` } }

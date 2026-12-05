@@ -41,18 +41,41 @@
       slider("coiffure", "avant-coiffure", "apres-coiffure", "Avant : tempe floue, la carte sert de pochoir", "Après : tempe nette et densifiée", true) + "</div>";
   }
 
+  function golfes() {
+    return slider("golfes", "avant-golfes", "apres-golfes", "Avant : golfes visibles, ligne des cheveux reculée", "Après : golfes comblés et ligne des cheveux nette").replace(" data-ba ", " data-ba data-sweep ");
+  }
+
+  /* Vidéo à chapitres, façon « story » : barres de progression cliquables synchronisées */
+  var STORIES = {
+    preuve: { label: "Tests filmés au salon : eau, main, mouchoir", chapters: [[0, "Eau claire"], [3.9, "À la main"], [6.5, "Mouchoir"], [9.7, "Après essuyage"]] },
+    gestes: { label: "Remplissage de l'aérographe avec le flacon FADE, puis application au pochoir", chapters: [[0, "Remplir"], [3.4, "Masquer"], [6.6, "Pulvériser"], [9.9, "Retirer"], [13.1, "Résultat"]] }
+  };
+  function story(name) {
+    var s = STORIES[name];
+    return '<figure class="story"><div class="story-screen"><video data-clip muted loop playsinline preload="none" poster="assets/img/m/poster-' + name + '.webp" width="540" height="676" aria-label="' + esc(s.label) + '"><source src="assets/video/' + name + '.mp4" type="video/mp4"></video>' +
+      '<button type="button" class="clip-btn" aria-label="Lire ou mettre en pause la vidéo"></button></div><div class="chapters">' +
+      s.chapters.map(function (c, i) { return '<button type="button" data-seek="' + c[0] + '"' + (i ? "" : ' aria-current="true"') + '><i></i><span>' + esc(c[1]) + "</span></button>"; }).join("") + "</div></figure>";
+  }
+  /* Le trait de la marque : la ligne en escalier tracée au pochoir */
+  function zigzag() {
+    return '<div class="zig rv" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M-2 12H92C130 12 150 14 190 14H262L274 46H346V30H402"/></svg></div>';
+  }
+
   function rating(CFG) {
     var s = CFG.salon;
     return '<a class="rating" href="' + s.planity + '" target="_blank" rel="noopener"><span class="stars" aria-hidden="true">★★★★★</span><span><b>' + s.rating + "</b> sur Planity, " + s.reviews + " avis sur le salon</span></a>";
   }
 
   var FAQ = [
-    ["Combien de temps ça tient ?", "C'est une coloration semi-permanente. Elle s'estompe au fil des lavages, en général en deux à trois semaines selon la fréquence des shampoings."],
+    ["Combien de temps ça tient ?", "C'est une coloration semi-permanente. Elle s'estompe au fil des lavages, en général en deux à trois semaines selon la fréquence des shampoings. Sur la peau, au niveau du contour, la tenue peut être plus courte que sur le poil."],
+    ["Est-ce que ça remplace une greffe ?", "Non. C'est une coloration : elle redessine la ligne à l'œil, elle ne fait rien repousser. Son effet est temporaire."],
+    ["Est-ce que ça coule avec l'eau ou la sueur ?", "Dans nos tests filmés au salon (eau claire, main, mouchoir blanc, sans shampoing), la ligne reste en place et le mouchoir garde une trace rosée très légère. Nous n'avons pas filmé de test à la transpiration."],
+    ["Le pochoir est-il fourni ?", "Non. Le kit contient l'airbrush sans fil et la coloration. Une carte rigide à bord droit ou arrondi fait office de pochoir."],
     ["Est-ce que je peux le faire seul ?", "Oui. Masquez le bord avec une carte ou un pochoir, pulvérisez par petites touches et augmentez l'intensité progressivement. Le plus simple est de commencer léger."],
     ["Quelle teinte choisir ?", "La coloration existe en noir. Elle est faite pour les barbes et cheveux foncés. Si vous êtes châtain clair ou blond, écrivez-nous avant de commander."],
     ["Faut-il rincer ?", "Non. Le produit est déjà mélangé et s'applique directement, sans rinçage."],
     ["Et les allergies ?", "Comme pour toute coloration, faites un test 48 h avant chaque application et lisez l'étiquette. En cas de doute ou d'antécédent allergique, n'appliquez pas le produit."],
-    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en Colissimo suivi en France métropolitaine. 5,90 €, offert dès 60 €. Le retrait au salon d'Annemasse est gratuit."],
+    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en Colissimo suivi en France métropolitaine. 2,90 €, offert dès 60 €. Le retrait au salon d'Annemasse est gratuit."],
     ["Et si je change d'avis ?", "Vous avez 14 jours après réception pour vous rétracter. Pour des raisons d'hygiène, une coloration descellée ne peut pas être reprise."]
   ];
   function faq(list) {
@@ -75,15 +98,16 @@
       '<ul class="facts"><li>Expédié sous 48 h ouvrées</li><li>Carte, Apple Pay ou Google Pay</li><li>Droit de rétractation de 14 jours</li></ul>' + rating(CFG) +
       '<div class="accs"><details class="acc" open><summary>Dans la boîte</summary><ul>' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></details>" +
       '<details class="acc"><summary>Mode d\'emploi</summary><ol>' + p.usage.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ol></details>" + inci +
-      '<details class="acc"><summary>Livraison et retours</summary><p>Colissimo suivi en France métropolitaine : 5,90 €, offert dès ' + money(CFG.freeShippingFrom) + ". Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal#livraison\">Conditions complètes</a></p></details></div></div></div>" +
+      '<details class="acc"><summary>Livraison et retours</summary><p>Colissimo suivi en France métropolitaine : 2,90 €, offert dès ' + money(CFG.freeShippingFrom) + ". Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal#livraison\">Conditions complètes</a></p></details></div></div></div>" +
       '<section class="band band--dark"><div class="wrap"><h2>On a essayé de l\'enlever.</h2>' + tests() + "</div></section>" +
+      (p.category === "accessoire" ? "" : '<section class="band band--dark" style="padding-top:0"><div class="wrap two"><div><h2>Sur les golfes aussi.</h2><p class="lead">Coupe au salon, puis ligne redessinée avec la coloration FADE à notre aérographe à compresseur. Faites glisser.</p></div>' + golfes() + "</div></section>") +
       '<section class="band"><div class="wrap two"><div><h2>Avant, après.</h2><p class="lead">Même client, même séance au salon. Faites glisser.</p></div>' + compare() + "</div></section>" +
       '<section class="band band--grey"><div class="wrap narrow"><h2>Vos questions</h2>' + faq(FAQ) + "</div></section>" +
       '<section class="band"><div class="wrap"><h2>À voir aussi</h2><div class="grid">' + others.map(function (x) { return card(x, CFG); }).join("") + "</div></div></section>" +
       '<div class="sticky-buy" id="sticky-buy"><div><b>' + esc(p.name) + "</b>" + price(p) + '</div><button class="btn btn--buy" type="button" id="sb-add">Ajouter</button></div>';
   }
 
-  var R = { money: money, esc: esc, card: card, clip: clip, tests: tests, compare: compare, rating: rating, faq: faq, FAQ: FAQ, product: product, price: price, shipLine: shipLine };
+  var R = { money: money, esc: esc, card: card, clip: clip, tests: tests, compare: compare, golfes: golfes, story: story, zigzag: zigzag, rating: rating, faq: faq, FAQ: FAQ, product: product, price: price, shipLine: shipLine };
   g.FADE_R = R;
   if (typeof module === "object" && module.exports) module.exports = R;
 })(typeof window !== "undefined" ? window : globalThis);

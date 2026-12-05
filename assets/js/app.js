@@ -47,7 +47,37 @@
   function subtotal() { return cart.reduce(function (s, l) { return s + byId(l.id).price * l.qty; }, 0); }
   function shipCost(s, sub) { return s.price > 0 && CFG.freeShippingFrom && sub >= CFG.freeShippingFrom ? 0 : s.price; }
   function total() { return subtotal() + shipCost(ship(), subtotal()); }
-  function saveCart() { store(CART_KEY, cart); renderCart(); }
+  /* ---------- navigateur intégré (TikTok, Instagram…) : le panier suit dans le lien ---------- */
+  var IN_APP = /musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|Snapchat/i.test(navigator.userAgent);
+  function cartLink() {
+    var u = new URL(location.href);
+    if (cart.length) u.searchParams.set("panier", cart.map(function (l) { return l.id + ":" + l.qty; }).join(",")); else u.searchParams.delete("panier");
+    u.searchParams.delete("annule");
+    return u;
+  }
+  function syncUrl() { if (IN_APP && document.body.dataset.page !== "thanks") history.replaceState(history.state, "", cartLink()); }
+  // Seuls des identifiants du catalogue et des quantités 1..99 sont acceptés ; un panier existant n'est jamais écrasé.
+  function cartFromUrl() {
+    var raw = new URLSearchParams(location.search).get("panier");
+    if (!raw || cart.length) return false;
+    raw.split(",").slice(0, 10).forEach(function (x) {
+      var a = x.split(":"), p = byId(a[0]), q = Math.min(99, Math.floor(+a[1]));
+      if (p && !p.hidden && q > 0 && !cart.some(function (l) { return l.id === p.id; })) cart.push({ id: p.id, qty: q });
+    });
+    if (cart.length) store(CART_KEY, cart);
+    return cart.length > 0;
+  }
+  function inAppHelp() {
+    if (!IN_APP) return "";
+    var wallet = /iPhone|iPad|iPod/.test(navigator.userAgent) ? ["Apple Pay", "Safari"] : ["Google Pay", "Chrome"];
+    return '<div class="inapp"><p><b>' + wallet[0] + ' ?</b> Touchez <b>•••</b> puis <b>Ouvrir dans le navigateur</b> (' + wallet[1] + '). Votre panier suit.</p><button type="button" class="btn btn--sm" data-copy>Copier le lien</button></div>';
+  }
+  function copyCart(btn) {
+    function done(ok) { btn.textContent = ok ? "Lien copié" : "Impossible"; }
+    track("copie-lien-panier", {});
+    if (navigator.clipboard) navigator.clipboard.writeText(cartLink().href).then(function () { done(true); }, function () { done(false); }); else done(false);
+  }
+  function saveCart() { store(CART_KEY, cart); syncUrl(); renderCart(); }
   function addToCart(id, qty, silent) {
     qty = Math.max(1, qty || 1);
     var line = cart.filter(function (l) { return l.id === id; })[0], p = byId(id);
@@ -98,8 +128,10 @@
         return '<label><input type="radio" name="ship" value="' + x.id + '"' + (x.id === s.id ? " checked" : "") + '><span><b>' + esc(x.label) + "</b><small>" + esc(x.desc) + "</small></span><em>" + (c ? money(c) : x.id === "retrait" ? "Gratuit" : "Offerte") + "</em></label>";
       }).join("") + "</div>" +
         '<p class="status-line err" id="pay-status" role="alert" hidden></p>' +
+        inAppHelp() +
         '<button class="btn btn--buy btn--block" type="button" id="pay-btn">Payer ' + money(sub + sc) + "</button>" +
-        '<p class="pay-note">Apple Pay, Google Pay ou carte, sur la page sécurisée Stripe. En payant, vous acceptez les <a href="legal#cgv">conditions de vente</a>.</p>' +
+        '<p class="pay-note">Carte, ou Apple Pay et Google Pay selon votre appareil, sur la page sécurisée Stripe. En payant, vous acceptez les <a href="legal#cgv">conditions de vente</a>.</p>' +
+        '<p class="pay-note">Une question avant de payer ? <a href="https://instagram.com/' + CFG.instagram + '" target="_blank" rel="noopener">Instagram</a> ou <a href="tel:+33760335510">' + esc(CFG.phone) + "</a></p>" +
         "";
     }
     document.dispatchEvent(new CustomEvent("cart"));
@@ -144,7 +176,7 @@
     $(".scrim").addEventListener("click", closeLayers);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLayers(); });
     document.addEventListener("click", function (e) {
-      var t = e.target.closest("[data-close],[data-add],[data-q],[data-remove],[data-upsell],#pay-btn,[data-track]");
+      var t = e.target.closest("[data-close],[data-add],[data-q],[data-remove],[data-upsell],#pay-btn,[data-track],[data-copy]");
       if (!t) return;
       var d = t.dataset;
       if ("close" in d) closeLayers();
@@ -157,6 +189,7 @@
         track("passage-kit", { depuis: d.upsell }); addToCart("kit-airbrush", 1, true);
       }
       else if (t.id === "pay-btn") pay();
+      else if ("copy" in d) copyCart(t);
       else if (d.track) track(d.track, { page: location.pathname });
     });
     document.addEventListener("change", function (e) {
@@ -174,7 +207,7 @@
       });
     }, { threshold: .35 }) : null;
     $$("video[data-clip]").forEach(function (v) {
-      var box = v.closest(".clip, .hero"), b = $(".clip-btn", box);
+      var box = v.closest(".clip, .film-media, .story-screen"), b = $(".clip-btn", box);
       v.muted = true;
       if (calm) v.dataset.stop = "1";
       function sync() { box.classList.toggle("playing", !v.paused); }
@@ -183,6 +216,75 @@
         if (v.paused) { delete v.dataset.stop; v.play(); } else { v.dataset.stop = "1"; v.pause(); }
       });
       if (io) io.observe(v);
+    });
+  }
+
+  /* ---------- film d'accueil : étiquette Avant / Après calée sur l'image ---------- */
+  function bindPhases() {
+    $$("video[data-phases]").forEach(function (v) {
+      var list = v.dataset.phases.split(";").map(function (x) { var i = x.indexOf(":"); return [+x.slice(0, i), x.slice(i + 1)]; });
+      var tag = $(".phase", v.parentNode), cur = 0;
+      function tick() {
+        var n = 0; list.forEach(function (p, i) { if (v.currentTime >= p[0]) n = i; });
+        if (n !== cur) { cur = n; tag.textContent = list[n][1]; tag.classList.toggle("is-after", /^Après/.test(list[n][1])); }
+      }
+      function loop() { tick(); if (!v.paused) requestAnimationFrame(loop); }
+      v.addEventListener("play", loop); v.addEventListener("timeupdate", tick);
+    });
+  }
+  /* ---------- vidéos à chapitres ---------- */
+  function bindStories() {
+    $$(".story").forEach(function (st) {
+      var v = $("video", st), btns = $$("[data-seek]", st), cur = 0, seen = false, running = false;
+      function paint() {
+        var t = v.currentTime, end = v.duration || 1;
+        btns.forEach(function (b, i) {
+          var a = +b.dataset.seek, z = i + 1 < btns.length ? +btns[i + 1].dataset.seek : end;
+          $("i", b).style.setProperty("--p", Math.max(0, Math.min(1, (t - a) / (z - a))));
+          if (t >= a && t < z && i !== cur) { btns[cur].removeAttribute("aria-current"); b.setAttribute("aria-current", "true"); cur = i; }
+        });
+      }
+      function loop() { paint(); running = !v.paused; if (running) requestAnimationFrame(loop); }
+      v.addEventListener("play", function () {
+        if (!seen) { seen = true; track("video-vue", { video: $("source", v).getAttribute("src") }); }
+        if (!running) { running = true; requestAnimationFrame(loop); }
+      });
+      v.addEventListener("timeupdate", paint); v.addEventListener("seeked", paint);
+      btns.forEach(function (b) {
+        b.addEventListener("click", function () {
+          function go() { v.currentTime = +b.dataset.seek + .05; delete v.dataset.stop; var p = v.play(); if (p) p.catch(function () {}); }
+          track("video-chapitre", { chapitre: b.textContent });
+          if (v.readyState) go(); else { v.addEventListener("loadedmetadata", go, { once: true }); v.preload = "auto"; v.load(); }
+        });
+      });
+    });
+  }
+  /* ---------- apparitions au défilement, balayage de l'avant/après ---------- */
+  function bindMotion() {
+    if (!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -6% 0px" });
+    $$(".rv").forEach(function (el) { if (el.getBoundingClientRect().top < innerHeight) el.classList.add("in"); else io.observe(el); });
+    document.documentElement.classList.add("anim");
+    $$("[data-sweep]").forEach(function (box) {
+      var touched = false;
+      ["pointerdown", "input"].forEach(function (n) { box.addEventListener(n, function () { touched = true; }); });
+      var o = new IntersectionObserver(function (es) {
+        if (!es[0].isIntersecting) return;
+        o.disconnect();
+        var keys = [50, 90, 10, 50], t0 = null;
+        requestAnimationFrame(function step(now) {
+          if (touched) return;
+          if (t0 === null) t0 = now;
+          var k = (now - t0) / 900, i = Math.floor(k);
+          if (i >= keys.length - 1) { box.style.setProperty("--x", "50%"); return; }
+          var f = k - i; f = f * f * (3 - 2 * f);
+          box.style.setProperty("--x", keys[i] + (keys[i + 1] - keys[i]) * f + "%");
+          requestAnimationFrame(step);
+        });
+      }, { threshold: .65 });
+      o.observe(box);
     });
   }
 
@@ -209,6 +311,15 @@
 
   /* ---------- pages ---------- */
   var pages = {};
+  pages.home = function () {
+    var bar = $("#home-buy"), film = $(".film"), order = $("#commander");
+    // La barre apparaît après le film et s'efface quand les offres sont déjà à l'écran.
+    function upd() {
+      var r = order.getBoundingClientRect();
+      bar.classList.toggle("show", film.getBoundingClientRect().bottom < 0 && (r.top > innerHeight * .7 || r.bottom < innerHeight * .3));
+    }
+    addEventListener("scroll", upd, { passive: true }); upd();
+  };
   pages.product = function () {
     var p = byId(document.body.dataset.product), qty = 1;
     if (!p) return;
@@ -259,9 +370,11 @@
   };
 
   /* ---------- démarrage ---------- */
-  loadStats(); bindChrome(); renderCart(); bindClips(); bindCompare();
+  var restored = cartFromUrl();
+  loadStats(); bindChrome(); syncUrl(); renderCart(); bindPhases(); bindStories(); bindClips(); bindCompare(); bindMotion();
+  if (IN_APP) track("navigateur-integre", {});
   var page = document.body.dataset.page;
   if (pages[page]) pages[page]();
-  if (/[?&]annule=1/.test(location.search) && cart.length) openCart();
+  if ((restored || /[?&]annule=1/.test(location.search)) && cart.length) openCart();
   addEventListener("pageshow", function (e) { if (e.persisted) { cart = (store(CART_KEY) || []).filter(function (l) { return byId(l.id); }); renderCart(); } });
 })();

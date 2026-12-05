@@ -1,56 +1,83 @@
-<section class="hero" aria-label="Airbrush et coloration FADE">
-  <div class="hero-media"><img src="assets/img/m/poster-hero.webp" alt="Client du salon après application de la coloration FADE : barbe dense et contour net" width="720" height="1280" fetchpriority="high"><video data-clip muted loop playsinline preload="none" width="720" height="1280" poster="assets/img/m/poster-hero.webp" aria-label="Application de la coloration FADE à l'airbrush"><source src="assets/video/hero.mp4" type="video/mp4"></video></div>
-  <div class="wrap hero-copy">
-    <h1>Une barbe dense.<br>Des contours nets.</h1>
-    <div class="deal">
-      <a class="deal-img" href="produit-coloration-noir.html" data-track="deal-img"><img src="assets/img/m/coloration.webp" alt="Coloration Noir FADE 60 ml" width="600" height="600" fetchpriority="high"><span class="tag">-17 %</span></a>
-      <div class="deal-info">
-        <p class="deal-kicker">Promo en cours</p>
-        <h2><a href="produit-coloration-noir.html">Coloration Noir 60 ml</a></h2>
-        <div class="deal-price">{{pricehtml:coloration-noir}}</div>
-        <p class="deal-note">À l'embout ou à l'airbrush. Ni mélange, ni rinçage.</p>
-      </div>
-      <button class="btn btn--buy deal-btn" type="button" data-add="coloration-noir" data-track="deal-ajout">Ajouter au panier</button>
-    </div>
+<section class="film" aria-label="FADE : la coloration noire des barbiers">
+  <div class="film-media"><video data-clip data-phases="0:Le flacon FADE;2.35:Avant;3.88:On retire le pochoir;5.55:Après;8.73:Coloration Noir 60 ml" muted loop playsinline preload="auto" width="720" height="900" poster="assets/img/m/poster-golfes.webp" aria-label="Le flacon FADE remplit l'aérographe, puis avant et après : golfes comblés au salon"><source src="assets/video/golfes.mp4" type="video/mp4"></video>
+    <span class="phase" aria-hidden="true">Le flacon FADE</span>
+    <button type="button" class="clip-btn" aria-label="Lire ou mettre en pause la vidéo"></button></div>
+  <div class="wrap film-copy">
+    <h1><span>Golfes comblés.</span> <span class="gold">Contour net.</span></h1>
+    <p>La coloration noire FADE, appliquée à l'aérographe. Sans greffe, effet temporaire.</p>
+    <a class="hero-product" href="produit-coloration-noir.html" data-track="hero-flacon"><img src="assets/img/m/coloration.webp" alt="" width="600" height="600"><span><b>Coloration Noir 60 ml</b><small>Airbrush non inclus ›</small></span>{{pricehtml:coloration-noir}}</a>
+    <div class="film-cta"><button class="btn btn--buy" type="button" data-add="coloration-noir">Ajouter la coloration au panier</button></div>
+    <p class="film-alt"><a href="#commander" data-track="hero-kit">Avec l'airbrush : le kit {{price:kit-airbrush}}</a><a href="#resultat" data-track="hero-resultat">Avant / après</a></p>
     {{rating}}
   </div>
-  <button type="button" class="clip-btn" aria-label="Lire ou mettre en pause la vidéo"></button>
 </section>
-<section class="promises" aria-label="Livraison et paiement"><ul class="wrap"><li><a class="promo-link" href="produit-airbrush.html"><b>Airbrush à 70 €</b> au lieu de 80 €</a></li><li><b>Expédié sous 48 h</b> en Colissimo suivi</li><li><b>Livraison offerte</b> dès 60 €, retrait gratuit à Annemasse</li><li><b>Apple Pay, Google Pay, carte</b> via Stripe</li></ul></section>
 
-<section class="band" id="resultat"><div class="wrap two">
-  <div><h2>Même client, même séance.</h2><p class="lead">Barbe et coiffure : taille au salon, puis coloration FADE à l'airbrush. Faites glisser.</p></div>
-  {{compare}}
+<div class="ticker" aria-hidden="true"><div><span>Filmé au salon à Annemasse</span><span>Sans greffe</span><span>Rincé à l'eau, filmé</span><span>Ni mélange, ni rinçage</span><span>Expédié sous 48 h</span><span>Filmé au salon à Annemasse</span><span>Sans greffe</span><span>Rincé à l'eau, filmé</span><span>Ni mélange, ni rinçage</span><span>Expédié sous 48 h</span></div></div>
+
+<section class="band band--dark" id="flacon"><div class="wrap two">
+  <figure class="clip bottle rv"><video data-clip muted loop playsinline preload="none" width="720" height="900" poster="assets/img/m/poster-flacon.webp" aria-label="Le flacon de coloration Noir FADE, image 3D"><source src="assets/video/flacon.mp4" type="video/mp4"></video><button type="button" class="clip-btn" aria-label="Lire ou mettre en pause la vidéo"></button></figure>
+  <div class="rv"><p class="kicker">Le flacon</p><h2>Le noir du salon.<br>Chez vous.</h2>
+  <ul class="inbox inbox--big"><li class="y">60 ml, coloration noire semi-permanente</li><li class="y">Déjà mélangée, sans rinçage</li><li class="y">Embout fin pour tracer barbe et contours</li><li class="y">Se verse aussi dans l'aérographe</li><li class="y">S'estompe au fil des lavages, en général en 2 à 3 semaines</li></ul>
+  <div class="offer-price">{{pricehtml:coloration-noir}}<small>{{livre:coloration-noir}}</small></div>
+  <div class="btns"><button class="btn btn--buy" type="button" data-add="coloration-noir">Ajouter au panier</button><a class="btn btn--light" href="produit-coloration-noir.html" data-track="flacon-fiche">Voir le flacon en détail</a></div>
+  <p class="fine">Image 3D du flacon. Airbrush non inclus.</p></div>
 </div></section>
 
-<section class="band band--dark"><div class="wrap">
-  <div class="stack"><h2>On a essayé de l'enlever.</h2><p class="lead">Eau, serviette, brosse : filmé au salon, sur un vrai client.</p></div>
-  {{tests}}
+<section class="band band--dark" id="resultat"><div class="wrap two">
+  <div class="rv"><p class="kicker">Même homme, même salon</p><h2>Faites glisser.<br>Regardez le front.</h2><p class="lead">Avant : les golfes sont visibles. Après : coupe au salon, puis ligne redessinée avec la coloration FADE à l'aérographe.</p></div>
+  <div class="rv">{{golfes}}</div>
 </div></section>
 
-<section class="band band--dark" style="padding-top:0"><div class="wrap"><div class="kit">
-  <a class="kit-media" href="produit-kit-airbrush.html"><img src="assets/img/m/kit.webp" alt="Kit Airbrush FADE : airbrush sans fil et coloration Noir 60 ml" width="1200" height="1200" loading="lazy"></a>
-  <div class="kit-copy"><h2>Le kit complet.</h2>
-    <ul class="ticks"><li>Airbrush sans fil, rechargeable en USB</li><li>Coloration semi-permanente Noir 60 ml</li><li>Ni mélange, ni rinçage</li></ul>
-    <div class="kit-price">{{pricehtml:kit-airbrush}}<small>Livraison offerte</small></div>
-    <button class="btn btn--buy" type="button" data-add="kit-airbrush">Ajouter le kit au panier</button></div>
-</div></div></section>
-
-<section class="band band--label"><div class="wrap">
-  <h2>Trois gestes.</h2>
-  <ol class="moves">
-    <li><img src="assets/img/m/geste-pochoir.webp" alt="Carte posée au bord de la barbe" width="800" height="800" loading="lazy"><div><h3>Masquez</h3><p>Une simple carte posée sur le bord suffit à tracer la ligne.</p></div></li>
-    <li><img src="assets/img/m/geste-spray.webp" alt="Pulvérisation à l'airbrush" width="800" height="800" loading="lazy"><div><h3>Pulvérisez</h3><p>À 5–10 cm, par petites touches. Vous dosez l'intensité.</p></div></li>
-    <li><img src="assets/img/m/geste-fini.webp" alt="Contour fini" width="800" height="800" loading="lazy"><div><h3>Retirez</h3><p>Le contour est net. Rien à mélanger, rien à rincer.</p></div></li>
-  </ol>
+<section class="band band--dark proof" id="preuve"><div class="wrap two">
+  <div class="rv"><p class="kicker">La question que tout le monde pose</p><h2>« Et si ça coule ? »</h2><p class="lead">On l'a filmé au salon : eau claire, main, mouchoir blanc. La ligne reste en place.</p>
+  <p class="fine">Sans shampoing. Le mouchoir garde une trace rosée très légère, on vous la montre. La couleur s'estompe ensuite au fil des lavages.</p></div>
+  <div class="rv">{{story:preuve}}</div>
 </div></section>
 
-<section class="band"><div class="wrap"><h2>La gamme</h2><div class="grid grid--rows">{{cards}}</div></div></section>
+{{zigzag}}
+
+<section class="band band--label" id="gestes"><div class="wrap two">
+  <div class="rv"><p class="kicker">Le geste</p><h2>On remplit.<br>On trace.</h2><p class="lead">Quelques gouttes du flacon FADE dans l'aérographe, puis le pochoir guide la ligne. Commencez léger, repassez si besoin. Seul, installez-vous devant un miroir bien éclairé.</p>
+  <p class="fine">Filmé au salon avec notre aérographe à compresseur et notre pochoir. Le kit contient l'airbrush sans fil FADE ; une carte rigide sert de pochoir.</p></div>
+  <div class="rv">{{story:gestes}}</div>
+</div></section>
+
+<section class="band" id="commander"><div class="wrap">
+  <div class="rv"><p class="kicker">Votre commande</p><h2>Il vous faut quoi ?</h2></div>
+  <div class="offers">
+    <article class="offer offer--star rv" id="promo">
+      <p class="offer-flag">Le flacon FADE · en promo</p>
+      <a class="offer-img" href="produit-coloration-noir.html"><img src="assets/img/m/coloration.webp" alt="Coloration Noir FADE 60 ml" width="600" height="600" loading="lazy" decoding="async"></a>
+      <h3><a href="produit-coloration-noir.html">La coloration seule</a></h3>
+      <ul class="inbox"><li class="y">Flacon 60 ml avec embout fin</li><li class="y">Pour barbe et contours, à l'embout</li><li class="n">Airbrush non inclus</li></ul>
+      <div class="offer-price">{{pricehtml:coloration-noir}}<small>{{livre:coloration-noir}}</small></div>
+      <button class="btn btn--buy btn--block" type="button" data-add="coloration-noir" data-track="offre-coloration">Ajouter la coloration</button>
+    </article>
+    <article class="offer rv">
+      <p class="offer-flag">Pour partir de zéro</p>
+      <a class="offer-img" href="produit-kit-airbrush.html"><img src="assets/img/m/kit.webp" alt="Kit Airbrush FADE : airbrush sans fil et coloration Noir 60 ml" width="1200" height="1200" loading="lazy" decoding="async"></a>
+      <h3><a href="produit-kit-airbrush.html">Le kit complet</a></h3>
+      <ul class="inbox"><li class="y">Airbrush sans fil FADE, recharge USB, avec son flacon</li><li class="y">Coloration Noir 60 ml</li><li class="n">Pochoir non inclus : une carte rigide suffit</li></ul>
+      <div class="offer-price">{{pricehtml:kit-airbrush}}<small>Livraison offerte</small></div>
+      <button class="btn btn--block" type="button" data-add="kit-airbrush" data-track="offre-kit">Ajouter le kit au panier</button>
+    </article>
+  </div>
+  <p class="fine center">Vous avez déjà la coloration ? <a href="produit-airbrush.html">Airbrush seul à {{price:airbrush}}</a>.</p>
+  <ul class="trust rv"><li><b>Expédié sous 48&nbsp;h</b><span>Colissimo suivi</span></li><li><b>14 jours</b><span>pour vous rétracter*</span></li><li><b>Paiement Stripe</b><span>page sécurisée</span></li><li><b>Un vrai salon</b><span>retrait gratuit à Annemasse</span></li></ul>
+  <p class="fine center">*Coloration descellée non reprise, pour raisons d'hygiène.</p>
+</div></section>
 
 <section class="band band--dark"><div class="wrap two">
-  <div class="salon"><p class="big">{{note}}</p><h2>{{avis}} clients ont noté le salon.</h2><p class="lead">FADE est la marque de Je suis passé chez Souf, barbier à Annemasse. Ce que vous recevez est ce qu'on utilise au fauteuil. Les avis portent sur le salon et sont publiés sur Planity.</p>
-  <div class="btns"><a class="btn btn--light" href="{{planity}}" target="_blank" rel="noopener">Lire les avis</a><a class="btn btn--light" href="{{maps}}" target="_blank" rel="noopener">Venir au salon</a></div></div>
-  <img class="round" src="assets/img/m/duo.webp" alt="Airbrush et coloration FADE" width="900" height="1080" loading="lazy">
+  <div class="rv"><p class="kicker">Aussi sur la barbe</p><h2>La barbe paraît plus dense.</h2><p class="lead">Taille au salon, puis coloration FADE avec l'airbrush sans fil. Faites glisser.</p></div>
+  <div class="rv">{{compare}}</div>
 </div></section>
 
-<section class="band band--grey"><div class="wrap narrow"><h2>Vos questions</h2>{{faq}}<p>Autre chose ? <a href="contact.html">Écrivez-nous</a> ou appelez le <a style="white-space:nowrap" href="tel:+33760335510">07 60 33 55 10</a>.</p></div></section>
+<section class="band band--grey"><div class="wrap two">
+  <div class="salon rv"><p class="big">{{note}}</p><h2>{{avis}} avis sur notre salon.</h2><p class="lead">FADE est la marque de Je suis passé chez Souf, barbier à Annemasse. Les avis portent sur le salon et sont publiés sur Planity.</p>
+  <div class="btns"><a class="btn" href="{{planity}}" target="_blank" rel="noopener">Lire les avis</a><a class="btn" href="{{maps}}" target="_blank" rel="noopener">Venir au salon</a></div></div>
+  <img class="round rv" src="assets/img/m/duo.webp" alt="Airbrush et coloration FADE" width="900" height="1080" loading="lazy">
+</div></section>
+
+<section class="band"><div class="wrap narrow"><h2>Vos questions</h2>{{faq}}<p>Autre chose ? <a href="contact.html">Écrivez-nous</a> ou appelez le <a style="white-space:nowrap" href="tel:+33760335510">07 60 33 55 10</a>.</p></div></section>
+
+<div class="sticky-buy sticky-home" id="home-buy"><div><b>Coloration Noir</b>{{pricehtml:coloration-noir}}</div><button class="btn btn--buy" type="button" data-add="coloration-noir">Ajouter</button></div>

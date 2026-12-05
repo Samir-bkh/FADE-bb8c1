@@ -30,9 +30,9 @@ g.FADE_PRODUCTS = [
     images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
     video: "demo",
     badge: "5,99 € d'économie",
-    promise: "Tout ce qu'il faut pour densifier votre barbe et tracer vos contours.",
+    promise: "Tout ce qu'il faut pour tracer vos contours et densifier votre barbe.",
     desc: "L'airbrush sans fil et la coloration noire utilisés sur nos clients au salon. Vous remplissez, vous masquez, vous pulvérisez.",
-    benefits: ["Comble visuellement les zones clairsemées de la barbe", "Contours nets avec une simple carte en guise de pochoir", "Prêt à l'emploi : ni mélange, ni rinçage"],
+    benefits: ["Contours nets avec une simple carte en guise de pochoir", "Comble visuellement les zones clairsemées de la barbe", "Prêt à l'emploi : ni mélange, ni rinçage"],
     included: ["1 airbrush FADE sans fil, rechargeable en USB, avec son flacon", "1 coloration semi-permanente Noir 60 ml"],
     usage: USAGE_AIR,
     warning: ALLERGIE
