@@ -197,25 +197,57 @@
     });
   }
 
-  /* ---------- vidéos : lues seulement quand elles sont visibles ---------- */
+  /* ---------- vidéos : démarrage automatique, lues quand elles sont visibles ---------- */
   function bindClips() {
-    var calm = matchMedia("(prefers-reduced-motion: reduce)").matches || (navigator.connection && navigator.connection.saveData);
+    var clips = $$("video[data-clip]"), blocked = false;
+    function boxOf(v) { return v.closest(".clip, .film-media, .story-screen"); }
+    function start(v) {
+      var p = v.play();
+      if (p) p.catch(function (e) { if (e && e.name === "NotAllowedError") { blocked = true; if (v._seen) animate(v); } });
+    }
+    /* Le téléphone refuse la vidéo (économie d'énergie, certaines applications) : une image animée, elle, démarre toujours. */
+    function animate(v) {
+      var box = boxOf(v);
+      if (v.dataset.stop || $(".relais", box)) return;
+      var img = new Image();
+      img.className = "relais"; img.alt = ""; img.setAttribute("aria-hidden", "true");
+      img.width = v.getAttribute("width"); img.height = v.getAttribute("height");
+      img.onload = function () { if (img.parentNode) box.classList.add("is-relais"); };
+      img.src = $("source", v).getAttribute("src").replace(/\.mp4$/, ".webp");
+      box.insertBefore(img, v.nextSibling);
+    }
+    function still(v) { var box = boxOf(v), img = $(".relais", box); if (img) box.removeChild(img); box.classList.remove("is-relais"); }
+    /* Au premier toucher, on débloque toutes les vidéos d'un coup, même celles plus bas dans la page. */
+    function unlock(e) {
+      if (!blocked) return;
+      if (e.type !== "click" && e.target.closest && e.target.closest(".clip-btn")) return;
+      clips.forEach(function (v) {
+        if (v.dataset.stop || !v.paused) return;
+        var p = v.play();
+        if (p) p.then(function () { blocked = false; if (!v._seen) v.pause(); }).catch(function () {});
+      });
+    }
+    ["touchend", "click", "keydown"].forEach(function (t) { document.addEventListener(t, unlock, { passive: true }); });
     var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         var v = e.target;
-        if (e.isIntersecting && !v.dataset.stop) { var pr = v.play(); if (pr) pr.catch(function () {}); } else v.pause();
+        v._seen = e.isIntersecting && e.intersectionRatio >= .3;
+        if (v._seen && !v.dataset.stop) start(v); else if (!v._seen) v.pause();
       });
-    }, { threshold: .35 }) : null;
-    $$("video[data-clip]").forEach(function (v) {
-      var box = v.closest(".clip, .film-media, .story-screen"), b = $(".clip-btn", box);
-      v.muted = true;
-      if (calm) v.dataset.stop = "1";
+    }, { threshold: [0, .35] }) : null;
+    /* Retour sur l'onglet ou bouton « retour » depuis le paiement : on relance ce qui est à l'écran. */
+    function resume() { if (document.visibilityState !== "hidden") clips.forEach(function (v) { if (v._seen && v.paused && !v.dataset.stop) start(v); }); }
+    document.addEventListener("visibilitychange", resume); window.addEventListener("pageshow", resume);
+    clips.forEach(function (v) {
+      var box = boxOf(v), b = $(".clip-btn", box);
+      v.muted = true; v.defaultMuted = true;
       function sync() { box.classList.toggle("playing", !v.paused); }
       v.addEventListener("play", sync); v.addEventListener("pause", sync);
+      v.addEventListener("playing", function () { still(v); });
       if (b) b.addEventListener("click", function () {
-        if (v.paused) { delete v.dataset.stop; v.play(); } else { v.dataset.stop = "1"; v.pause(); }
+        if (v.paused) { delete v.dataset.stop; start(v); } else { v.dataset.stop = "1"; v.pause(); }
       });
-      if (io) io.observe(v);
+      if (io) io.observe(v); else { v._seen = true; start(v); }
     });
   }
 
@@ -246,7 +278,7 @@
       }
       function loop() { paint(); running = !v.paused; if (running) requestAnimationFrame(loop); }
       v.addEventListener("play", function () {
-        if (!seen) { seen = true; track("video-vue", { video: $("source", v).getAttribute("src") }); }
+        if (!seen && v._seen) { seen = true; track("video-vue", { video: $("source", v).getAttribute("src") }); }
         if (!running) { running = true; requestAnimationFrame(loop); }
       });
       v.addEventListener("timeupdate", paint); v.addEventListener("seeked", paint);

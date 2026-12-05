@@ -147,6 +147,16 @@ write("_headers", "/*\n" + ["Strict-Transport-Security", "X-Content-Type-Options
 const urls = ["index.html", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map((p) => abs(pretty(p)));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+/* Numéro de version sur le style et les scripts : après une mise en ligne, aucun téléphone ne garde l'ancien code. */
+const hash = require("crypto").createHash("sha1");
+const CODE = ["assets/css/style.css", "assets/js/config.js", "assets/js/products.js", "assets/js/render.js", "assets/js/app.js"];
+CODE.forEach((f) => hash.update(fs.readFileSync(path.join(DIST, f))));
+const ver = hash.digest("hex").slice(0, 8);
+for (const f of fs.readdirSync(DIST).filter((n) => n.endsWith(".html"))) {
+  let html = fs.readFileSync(path.join(DIST, f), "utf8");
+  CODE.forEach((a) => { html = html.split(`${a}"`).join(`${a}?v=${ver}"`); });
+  fs.writeFileSync(path.join(DIST, f), html);
+}
 const left = fs.readdirSync(DIST).filter((f) => f.endsWith(".html")).filter((f) => /{{/.test(fs.readFileSync(path.join(DIST, f), "utf8")));
 if (left.length) { console.error("Gabarit non remplacé dans : " + left.join(", ")); process.exit(1); }
 for (const k of ["mediator", "inci"]) if (!CFG.legal[k]) console.warn(`À compléter avant mise en ligne : config.legal.${k}`);
