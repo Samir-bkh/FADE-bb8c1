@@ -191,18 +191,12 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
 
 .film-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--ink) !important; max-width: none !important; } .film-price .price { font-size: 1.5rem; } .film-price span:last-child { color: var(--muted); font-size: .9rem; }
 /* Mur de vidéos : de petits films muets qui démarrent quand ils arrivent à l'écran */
-.wall { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .tile { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 16px; background: #e4e4e7; }
 .tile video { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: 50% 40%; }
-.tile--lead { grid-column: 1 / -1; }
-.tile--lead video { object-position: 50% 30%; }
 .tile .clip-btn { inset: 0; width: 100%; height: 100%; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } .tile .clip-btn::before { display: none; }
 .tile .relais { aspect-ratio: auto; height: 100%; border-radius: 0; object-position: 50% 40%; }
-.tile .phase { left: 12px; bottom: 12px; }
-@media (min-width: 900px) {
-  .wall { grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .tile--lead { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
-}
+.rail--clips { grid-auto-columns: 72%; gap: 10px; outline-offset: 4px; } .rail--clips .tile { scroll-snap-align: center; }
+@media (min-width: 760px) { .rail--clips { grid-auto-columns: calc((100% - 4 * 12px) / 5); gap: 12px; max-width: none; } }
 .offer-line { color: var(--muted); font-size: .95rem; line-height: 1.4; margin-top: -6px; }
 .zig, .ticker { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
