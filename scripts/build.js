@@ -28,7 +28,7 @@ const write = (f, s) => fs.writeFileSync(path.join(DIST, f), f.endsWith(".html")
 const LOGO = '<svg class="logo" viewBox="0 0 300 72" role="img" aria-label="FADE"><g fill="currentColor" fill-rule="evenodd"><path d="M0 0h52v12H12v19h34v11H12v30H0z"/><path d="M62 72 100 0l38 72h-14L100 26.5 76 72z"/><path d="M152 0h30a36 36 0 0 1 0 72h-30zM164 12v48h18a24 24 0 0 0 0-48z"/><path d="M232 0h68v12h-68zM232 30h68v12h-68zM232 60h68v12h-68z"/></g></svg>';
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">${d}</svg>`;
 const ICON = { menu: svg('<path d="M3 8h18M3 16h18"/>'), bag: svg('<path d="M5 8h14l-1 13H6L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'), close: svg('<path d="M5 5l14 14M19 5L5 19"/>') };
-const NAV = [["produit-kit-airbrush.html", "Le kit"], ["boutique.html", "Boutique"], ["a-propos.html", "Le salon"], ["contact.html", "Contact"]];
+const NAV = [["boutique.html", "Boutique"], ["a-propos.html", "Le salon"], ["contact.html", "Contact"]];
 
 function layout({ file, title, desc, page, main, head = "", noindex, product, image = "assets/img/og.jpg", preload = "" }) {
   const url = abs(pretty(file));

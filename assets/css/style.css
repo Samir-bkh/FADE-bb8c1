@@ -159,8 +159,9 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
 
 /* Accueil : première image */
 .film { display: grid; }
-.film-media { position: relative; height: calc(100svh - var(--head) - 340px); min-height: 260px; max-height: 720px; background: #e4e4e7; overflow: hidden; }
-.film-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.film { padding-top: 12px; }
+.film-media { position: relative; height: calc(100svh - var(--head) - 330px); min-height: 250px; max-height: 720px; background: #000; overflow: hidden; margin-inline: var(--gut); border-radius: 24px; isolation: isolate; }
+.film-media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
 .film-media .clip-btn { z-index: 2; top: 12px; right: 12px; }
 .phase { position: absolute; z-index: 2; left: var(--gut); bottom: 14px; padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.9); color: var(--ink); font-weight: 600; font-size: .82rem; transition: background .25s, color .25s; }
 .phase.is-after { background: var(--ink); color: #fff; }
@@ -178,23 +179,6 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
   .film-cta { max-width: 360px; }
 }
 
-/* Accueil : la scène. Les vidéos se succèdent pendant qu'on descend. */
-.stage { --n: 3; height: calc(100svh + (var(--n) - 1) * 80svh); background: var(--steel); }
-.stage-in { position: sticky; top: var(--head); height: calc(100svh - var(--head)); display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: 18px; padding: 14px var(--gut) calc(18px + env(safe-area-inset-bottom, 0px)); max-width: 1200px; margin-inline: auto; }
-.stage-media { position: relative; border-radius: var(--r-media); overflow: hidden; background: #e4e4e7; min-height: 0; isolation: isolate; }
-.stage-layer { position: absolute; inset: 0; opacity: 0; transition: opacity .6s var(--ease); } .stage-layer.on { opacity: 1; }
-.stage-layer video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
-.stage-text { display: grid; align-items: start; }
-.stage-cap { grid-area: 1 / 1; opacity: 0; transform: translateY(8px); transition: opacity .18s linear, transform .18s linear; pointer-events: none; display: grid; gap: 8px; } .stage-cap.on { opacity: 1; transform: none; pointer-events: auto; transition: opacity .4s var(--ease) .18s, transform .4s var(--ease) .18s; }
-.stage-cap h2 { font-size: clamp(1.7rem, 7vw, 2.6rem); } .stage-cap p { color: var(--muted); max-width: 40ch; font-size: .98rem; line-height: 1.45; }
-.stage-bars { display: flex; gap: 6px; margin-top: 18px; } .stage-bars i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); transition: background .3s; } .stage-bars i.on { background: var(--ink); }
-.stage-hint { position: absolute; z-index: 2; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: rgba(255,255,255,.9); font-size: .82rem; font-weight: 600; transition: opacity .3s; white-space: nowrap; } .stage.moved .stage-hint { opacity: 0; }
-@media (min-width: 900px) {
-  .stage-in { grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 80px; padding-block: 28px; align-items: center; }
-  .stage-media { order: 2; height: 100%; max-height: 760px; max-width: 560px; justify-self: end; width: 100%; align-self: center; }
-  .stage-cap h2 { font-size: clamp(2.2rem, 3.6vw, 3.2rem); } .stage-cap p { font-size: 1.1rem; }
-}
-
 /* Choisir son offre */
 .offers { display: grid; gap: 16px; } @media (min-width: 760px) { .offers { grid-template-columns: 1fr 1fr; gap: 24px; max-width: 920px; width: 100%; justify-self: center; } }
 .offer { display: grid; gap: 14px; align-content: start; border-radius: 24px; padding: 14px 14px 22px; background: var(--steel); } .offer > :not(.offer-img) { padding-inline: 8px; }
@@ -206,6 +190,20 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
 .facts-row { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 22px; justify-content: center; color: var(--muted); font-size: .92rem; }
 
 .film-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; color: var(--ink) !important; max-width: none !important; } .film-price .price { font-size: 1.5rem; } .film-price span:last-child { color: var(--muted); font-size: .9rem; }
+/* Mur de vidéos : de petits films muets qui démarrent quand ils arrivent à l'écran */
+.wall { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { aspect-ratio: 4 / 5; overflow: hidden; border-radius: 16px; background: #e4e4e7; }
+.tile video { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; object-fit: cover; object-position: 50% 40%; }
+.tile--lead { grid-column: 1 / -1; }
+.tile--lead video { object-position: 50% 30%; }
+.tile .clip-btn { inset: 0; width: 100%; height: 100%; border-radius: 0; background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; } .tile .clip-btn::before { display: none; }
+.tile .relais { aspect-ratio: auto; height: 100%; border-radius: 0; object-position: 50% 40%; }
+.tile .phase { left: 12px; bottom: 12px; }
+@media (min-width: 900px) {
+  .wall { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .tile--lead { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+}
+.offer-line { color: var(--muted); font-size: .95rem; line-height: 1.4; margin-top: -6px; }
 .zig, .ticker { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (max-width: 359px) { .upsell { grid-template-columns: 56px 1fr; } .upsell .btn { grid-column: 1 / -1; } }
