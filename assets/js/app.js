@@ -251,6 +251,65 @@
     });
   }
 
+  /* ---------- la scène : les vidéos se succèdent pendant qu'on descend ---------- */
+  function bindStage() {
+    var st = $("#stage");
+    if (!st) return;
+    var layers = $$(".stage-layer", st), vids = layers.map(function (l) { return $("video", l); }), caps = $$(".stage-cap", st), bars = $$(".stage-bars i", st), inner = $(".stage-in", st);
+    var n = vids.length, cur = -1, blocked = false, visible = false, ticking = false;
+    /* Le téléphone refuse la vidéo : l'image animée, elle, démarre toujours. */
+    function relay(i) {
+      var l = layers[i];
+      if ($(".relay", l)) return;
+      var img = new Image();
+      img.className = "relay"; img.alt = ""; img.setAttribute("aria-hidden", "true");
+      img.onload = function () { if (img.parentNode) l.classList.add("is-relais"); };
+      img.src = $("source", vids[i]).getAttribute("src").replace(/\.mp4$/, ".webp");
+      l.appendChild(img);
+    }
+    function play(i) {
+      var v = vids[i], p;
+      v.preload = "auto";
+      p = v.play();
+      if (p) p.catch(function (e) { if (e && e.name === "NotAllowedError") { blocked = true; if (i === cur) relay(i); } });
+    }
+    /* Une seule vidéo tourne à la fois : celle du chapitre affiché, tant que la scène est à l'écran. */
+    function sync() {
+      vids.forEach(function (v, k) { if (k === cur && visible) { if (v.paused) play(k); } else if (!v.paused) v.pause(); });
+    }
+    function show(i) {
+      cur = i;
+      layers.forEach(function (l, k) { l.classList.toggle("on", k === i); });
+      caps.forEach(function (c, k) { c.classList.toggle("on", k === i); });
+      bars.forEach(function (b, k) { b.classList.toggle("on", k <= i); });
+      if (vids[i + 1] && vids[i + 1].preload === "none") vids[i + 1].preload = "metadata";
+      if (i) st.classList.add("moved");
+      track("video-chapitre", { chapitre: i + 1 });
+    }
+    function measure() {
+      ticking = false;
+      var r = st.getBoundingClientRect(), top = parseFloat(getComputedStyle(inner).top) || 0;
+      var range = Math.max(1, r.height - inner.offsetHeight);
+      var p = Math.max(0, Math.min(.999, (top - r.top) / range));
+      visible = r.top < innerHeight && r.bottom > 0;
+      if (r.top < innerHeight * 1.5 && vids[0].preload === "metadata") vids[0].preload = "auto";
+      var i = Math.min(n - 1, Math.floor(p * n));
+      if (i !== cur) show(i);
+      sync();
+    }
+    function tick() { if (!ticking) { ticking = true; requestAnimationFrame(measure); } }
+    addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick);
+    document.addEventListener("visibilitychange", function () { if (document.visibilityState !== "hidden") tick(); }); addEventListener("pageshow", tick);
+    vids.forEach(function (v, k) {
+      v.muted = true; v.defaultMuted = true;
+      v.addEventListener("playing", function () { var l = layers[k], img = $(".relay", l); if (img) l.removeChild(img); l.classList.remove("is-relais"); });
+    });
+    /* Au premier toucher, on relance la vidéo affichée si le téléphone l'avait refusée. */
+    ["touchend", "click", "keydown"].forEach(function (t) {
+      document.addEventListener(t, function () { if (blocked && visible && cur > -1) { blocked = false; play(cur); } }, { passive: true });
+    });
+    measure();
+  }
   /* ---------- film d'accueil : étiquette Avant / Après calée sur l'image ---------- */
   function bindPhases() {
     $$("video[data-phases]").forEach(function (v) {
@@ -344,11 +403,11 @@
   /* ---------- pages ---------- */
   var pages = {};
   pages.home = function () {
-    var bar = $("#home-buy"), film = $(".film"), order = $("#commander");
-    // La barre apparaît après le film et s'efface quand les offres sont déjà à l'écran.
+    var bar = $("#home-buy"), film = $("#stage") || $(".film"), order = $("#commander");
+    // La barre apparaît après les vidéos et s'efface quand les offres sont déjà à l'écran.
     function upd() {
       var r = order.getBoundingClientRect();
-      bar.classList.toggle("show", film.getBoundingClientRect().bottom < 0 && (r.top > innerHeight * .7 || r.bottom < innerHeight * .3));
+      bar.classList.toggle("show", film.getBoundingClientRect().bottom < innerHeight * .4 && (r.top > innerHeight * .7 || r.bottom < innerHeight * .3));
     }
     addEventListener("scroll", upd, { passive: true }); upd();
   };
@@ -403,7 +462,7 @@
 
   /* ---------- démarrage ---------- */
   var restored = cartFromUrl();
-  loadStats(); bindChrome(); syncUrl(); renderCart(); bindPhases(); bindStories(); bindClips(); bindCompare(); bindMotion();
+  loadStats(); bindChrome(); syncUrl(); renderCart(); bindPhases(); bindStories(); bindClips(); bindStage(); bindCompare(); bindMotion();
   if (IN_APP) track("navigateur-integre", {});
   var page = document.body.dataset.page;
   if (pages[page]) pages[page]();

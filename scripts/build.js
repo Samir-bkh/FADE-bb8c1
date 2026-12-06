@@ -41,7 +41,7 @@ function layout({ file, title, desc, page, main, head = "", noindex, product, im
 ${base}<title>${esc(title)}</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="${esc(desc)}">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#ffffff">
 ${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${url}">`}
 <meta property="og:type" content="${product ? "product" : "website"}">
 <meta property="og:site_name" content="FADE Barbers">
@@ -84,7 +84,7 @@ const livre = (p) => {
   return p.price >= CFG.freeShippingFrom ? "Livraison offerte" : `${R.money(Math.round((p.price + s.price) * 100) / 100)} livraison comprise, ou ${R.money(p.price)} en retrait au salon`;
 };
 const fill = (s) => s
-  .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ))
+  .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ)).replace(/{{faq:(\d+)}}/g, (_, n) => R.faq(R.FAQ.slice(0, +n)))
   .replace(/{{golfes}}/g, R.golfes()).replace(/{{zigzag}}/g, R.zigzag()).replace(/{{story:(\w+)}}/g, (_, n) => R.story(n))
   .replace(/{{livre:([\w-]+)}}/g, (_, id) => livre(byId(id)))
   .replace(/{{cards}}/g, products.filter((p) => !p.pro).map(card).join("")).replace(/{{cardsall}}/g, products.map(card).join(""))
