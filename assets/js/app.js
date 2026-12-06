@@ -251,24 +251,38 @@
     });
   }
 
-  /* ---------- navigateur de TikTok / Instagram : pas de lecture vidéo en place (elle s'ouvre en plein écran).
-     Une image animée, elle, démarre toute seule et reste dans la page. ---------- */
-  function bindImages() {
-    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
-      es.forEach(function (e) { if (e.isIntersecting) { e.target.src = e.target.dataset.src; io.unobserve(e.target); } });
+  /* ---------- navigateur de TikTok / Instagram : la lecture normale d'une vidéo s'y ouvre en plein écran.
+     On ne lance donc jamais « play » : on fait avancer la vidéo image par image nous-mêmes (elle reste dans la page,
+     sans bouton ni pause). Les versions « .k.mp4 » ont une image clé à chaque image pour que ce soit fluide. ---------- */
+  function bindManual() {
+    var vids = $$("video[data-clip]").filter(function (v) { return !v.closest(".story"); });
+    var near = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { var v = e.target; if (v.preload !== "auto") { v.preload = "auto"; v.load(); } near.unobserve(v); } });
     }, { rootMargin: "300px 500px" }) : null;
-    $$("video[data-clip]").forEach(function (v) {
-      var box = v.closest(".clip, .film-media, .story-screen"), src = v.dataset.anim || $("source", v).getAttribute("src").replace(/\.mp4$/, ".webp"), poster = v.getAttribute("poster");
-      if (!box || $(".story", box)) return;
-      if (poster && (box.classList.contains("film-media") || box.classList.contains("tile"))) { box.style.backgroundImage = 'url("' + poster + '")'; box.style.backgroundSize = "cover"; box.style.backgroundPosition = "50% 40%"; }
-      var img = new Image();
-      img.className = "anim-img"; img.alt = v.getAttribute("aria-label") || ""; img.decoding = "async";
-      img.width = v.getAttribute("width"); img.height = v.getAttribute("height");
-      img.dataset.src = src;
-      v.parentNode.replaceChild(img, v);
-      $$(".clip-btn, .phase", box).forEach(function (n) { n.parentNode.removeChild(n); });
-      if (io && !box.classList.contains("film-media")) io.observe(img); else img.src = src;
+    var seen = "IntersectionObserver" in window ? new IntersectionObserver(function (es) { es.forEach(function (e) { e.target._seen = e.isIntersecting; }); }, { threshold: .3 }) : null;
+    vids.forEach(function (v) {
+      var box = v.closest(".clip, .film-media"), s = $("source", v);
+      v.removeAttribute("autoplay"); v.pause(); v.muted = true; v.playsInline = true; v.controls = false; v._t = 0; v._busy = false;
+      if (s) s.setAttribute("src", s.getAttribute("src").replace(/\.mp4$/, ".k.mp4"));
+      v.preload = "none"; v.load();
+      v.addEventListener("seeked", function () { v._busy = false; });
+      v.style.pointerEvents = "none";
+      $$(".clip-btn", box).forEach(function (n) { n.parentNode.removeChild(n); });
+      if (box) box.classList.add("playing");
+      if (seen) seen.observe(v); else v._seen = true;
+      if (near) near.observe(v); else { v.preload = "auto"; v.load(); }
     });
+    var last = performance.now();
+    function frame(now) {
+      var dt = Math.min(.1, (now - last) / 1000); last = now;
+      if (document.visibilityState !== "hidden") vids.forEach(function (v) {
+        if (!v._seen || v._busy || v.readyState < 2 || !v.duration) return;
+        v._t += dt; if (v._t >= v.duration) v._t = 0;
+        v._busy = true; v.currentTime = v._t;
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
   /* ---------- film d'accueil : étiquette Avant / Après calée sur l'image ---------- */
   function bindPhases() {
@@ -422,7 +436,7 @@
 
   /* ---------- démarrage ---------- */
   var restored = cartFromUrl();
-  loadStats(); bindChrome(); syncUrl(); renderCart(); if (IN_APP) bindImages(); bindPhases(); bindStories(); bindClips(); bindCompare(); bindMotion();
+  loadStats(); bindChrome(); syncUrl(); renderCart(); bindPhases(); bindStories(); if (IN_APP) bindManual(); else bindClips(); bindCompare(); bindMotion();
   if (IN_APP) track("navigateur-integre", {});
   var page = document.body.dataset.page;
   if (pages[page]) pages[page]();
