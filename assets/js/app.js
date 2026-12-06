@@ -48,7 +48,7 @@
   function shipCost(s, sub) { return s.price > 0 && CFG.freeShippingFrom && sub >= CFG.freeShippingFrom ? 0 : s.price; }
   function total() { return subtotal() + shipCost(ship(), subtotal()); }
   /* ---------- navigateur intégré (TikTok, Instagram…) : le panier suit dans le lien ---------- */
-  var IN_APP = /musical_ly|BytedanceWebview|Instagram|FBAN|FBAV|Snapchat/i.test(navigator.userAgent);
+  var IN_APP = /musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV|Snapchat/i.test(navigator.userAgent);
   function cartLink() {
     var u = new URL(location.href);
     if (cart.length) u.searchParams.set("panier", cart.map(function (l) { return l.id + ":" + l.qty; }).join(",")); else u.searchParams.delete("panier");
@@ -240,7 +240,7 @@
     document.addEventListener("visibilitychange", resume); window.addEventListener("pageshow", resume);
     clips.forEach(function (v) {
       var box = boxOf(v), b = $(".clip-btn", box);
-      v.muted = true; v.defaultMuted = true;
+      v.muted = true; v.defaultMuted = true; v.playsInline = true; v.setAttribute("webkit-playsinline", "");
       function sync() { box.classList.toggle("playing", !v.paused); }
       v.addEventListener("play", sync); v.addEventListener("pause", sync);
       v.addEventListener("playing", function () { still(v); });
@@ -251,6 +251,25 @@
     });
   }
 
+  /* ---------- navigateur de TikTok / Instagram : pas de lecture vidéo en place (elle s'ouvre en plein écran).
+     Une image animée, elle, démarre toute seule et reste dans la page. ---------- */
+  function bindImages() {
+    var io = "IntersectionObserver" in window ? new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.src = e.target.dataset.src; io.unobserve(e.target); } });
+    }, { rootMargin: "300px 500px" }) : null;
+    $$("video[data-clip]").forEach(function (v) {
+      var box = v.closest(".clip, .film-media, .story-screen"), src = v.dataset.anim || $("source", v).getAttribute("src").replace(/\.mp4$/, ".webp"), poster = v.getAttribute("poster");
+      if (!box || $(".story", box)) return;
+      if (poster && (box.classList.contains("film-media") || box.classList.contains("tile"))) { box.style.backgroundImage = 'url("' + poster + '")'; box.style.backgroundSize = "cover"; box.style.backgroundPosition = "50% 40%"; }
+      var img = new Image();
+      img.className = "anim-img"; img.alt = v.getAttribute("aria-label") || ""; img.decoding = "async";
+      img.width = v.getAttribute("width"); img.height = v.getAttribute("height");
+      img.dataset.src = src;
+      v.parentNode.replaceChild(img, v);
+      $$(".clip-btn, .phase", box).forEach(function (n) { n.parentNode.removeChild(n); });
+      if (io && !box.classList.contains("film-media")) io.observe(img); else img.src = src;
+    });
+  }
   /* ---------- film d'accueil : étiquette Avant / Après calée sur l'image ---------- */
   function bindPhases() {
     $$("video[data-phases]").forEach(function (v) {
@@ -403,7 +422,7 @@
 
   /* ---------- démarrage ---------- */
   var restored = cartFromUrl();
-  loadStats(); bindChrome(); syncUrl(); renderCart(); bindPhases(); bindStories(); bindClips(); bindCompare(); bindMotion();
+  loadStats(); bindChrome(); syncUrl(); renderCart(); if (IN_APP) bindImages(); bindPhases(); bindStories(); bindClips(); bindCompare(); bindMotion();
   if (IN_APP) track("navigateur-integre", {});
   var page = document.body.dataset.page;
   if (pages[page]) pages[page]();

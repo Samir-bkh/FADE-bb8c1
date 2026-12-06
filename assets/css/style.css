@@ -201,3 +201,6 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
 .zig, .ticker { display: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 @media (max-width: 359px) { .upsell { grid-template-columns: 56px 1fr; } .upsell .btn { grid-column: 1 / -1; } }
+.anim-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; display: block; }
+.clip:not(.tile):not(.clip--fill) > .anim-img { position: static; height: auto; aspect-ratio: 9 / 16; border-radius: var(--r-media); }
+.film-media .anim-img { object-position: 50% 30%; } .tile .anim-img { object-position: 50% 40%; } .clip--fill .anim-img { object-position: 50% 62%; }
