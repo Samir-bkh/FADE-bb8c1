@@ -44,7 +44,7 @@ g.FADE_CONFIG = {
   freeShippingFrom: 60, // livraison offerte dès ce montant (€). 0 = désactivé.
   countries: ["FR"], // ajouter "CH" pour ouvrir la Suisse
   shipping: [
-    { id: "livraison", label: "Livraison à domicile", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 2.9, needsAddress: true },
+    { id: "livraison", label: "Livraison à domicile", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true },
     { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false }
   ],
 
