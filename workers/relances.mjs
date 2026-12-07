@@ -1,31 +1,61 @@
-// FADE : e-mails automatiques (Worker Cloudflare « fade-relances », lancé toutes les heures).
-//  1. Panier abandonné : une page de paiement Stripe ferme 2 h après sa création si personne n'a payé.
-//     Chaque heure, on reprend celles fermées depuis, et si le client a coché la case d'accord de Stripe
-//     (et n'a pas acheté entre-temps), on lui envoie le lien pour reprendre sa commande.
-//  2. Rappel de rachat : chaque matin (8 h UTC), les commandes payées il y a JOURS jours reçoivent un
-//     e-mail unique « Votre coloration touche à sa fin ? ». Une journée à la fois : un seul rappel par client.
+// FADE : e-mails automatiques (Worker Cloudflare « fade-relances », lancé une fois par jour, le matin).
+//  1. Panier abandonné : un client qui n'a pas fini de payer il y a 2 jours, qui a coché la case d'accord
+//     de Stripe et n'a pas acheté depuis, reçoit UN e-mail avec le lien pour reprendre sa commande.
+//  2. Rappel de rachat : les commandes payées il y a JOURS jours (défaut 28 = 4 semaines) reçoivent
+//     UN e-mail « Votre coloration touche à sa fin ? ». Une journée à la fois : un seul rappel par client.
+//  3. Liste « Clients FADE » dans Brevo : tous les clients y sont ajoutés, pour annoncer les nouveaux
+//     produits avec une campagne Brevo (Marketing > Campagnes), qui contient un lien de désinscription.
 //
 // Réglages dans Cloudflare (Workers > fade-relances > Paramètres > Variables) :
 //   STRIPE_SECRET_KEY  (secret)  clé restreinte Stripe, lecture des sessions Checkout
 //   BREVO_API_KEY      (secret)  clé API Brevo (envoi des e-mails)
 //   FROM_EMAIL         adresse d'envoi, ex. contact@fade-barbers.fr (domaine validé dans Brevo)
-//   JOURS              délai du rappel de rachat après l'achat (défaut 42 = 6 semaines)
+//   JOURS              délai du rappel de rachat après l'achat (défaut 28 = 4 semaines)
 //   STOP               adresses qui ont répondu STOP, séparées par des virgules
 // Sans clé Stripe ou Brevo, il ne fait rien.
 
 const SITE = "https://fade-barbers.fr";
-const HOUR = 3600, DAY = 86400;
+const DAY = 86400;
+const LIST = "Clients FADE";
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(tick(env, event.scheduledTime)); },
-  async fetch() { return new Response("FADE relances : actif (panier abandonné chaque heure, rappel de rachat chaque matin).", { headers: { "content-type": "text/plain; charset=utf-8" } }); }
+  async fetch() { return new Response("FADE relances : actif (une fois par jour).", { headers: { "content-type": "text/plain; charset=utf-8" } }); }
 };
 
 export async function tick(env, now = Date.now()) {
   if (!env.STRIPE_SECRET_KEY || !env.BREVO_API_KEY || !env.FROM_EMAIL) return { skipped: "réglages manquants" };
-  const out = { paniers: await recover(env, now) };
-  if (new Date(now).getUTCHours() === 8) out.rachat = await reorder(env, now);
+  const out = {};
+  out.paniers = await recover(env, now);
+  out.rachat = await reorder(env, now);
+  out.clients = await syncClients(env, now).catch(() => "erreur");
   return out;
+}
+
+// 3. Clients payés des 400 derniers jours → liste Brevo « Clients FADE » (mise à jour sans doublon).
+export async function syncClients(env, now = Date.now()) {
+  const paid = (await sessions(env, { status: "complete", "created[gte]": String(Math.floor(now / 1000) - 400 * DAY) }))
+    .filter((s) => s.payment_status === "paid" && emailOf(s));
+  if (!paid.length) return 0;
+  const H = { "api-key": env.BREVO_API_KEY, "content-type": "application/json", accept: "application/json" };
+  const lists = await (await fetch("https://api.brevo.com/v3/contacts/lists?limit=50", { headers: H })).json();
+  let id = ((lists.lists || []).find((l) => l.name === LIST) || {}).id;
+  if (!id) {
+    const folders = await (await fetch("https://api.brevo.com/v3/contacts/folders?limit=10", { headers: H })).json();
+    let folderId = ((folders.folders || [])[0] || {}).id;
+    if (!folderId) folderId = (await (await fetch("https://api.brevo.com/v3/contacts/folders", { method: "POST", headers: H, body: JSON.stringify({ name: "FADE" }) })).json()).id;
+    id = (await (await fetch("https://api.brevo.com/v3/contacts/lists", { method: "POST", headers: H, body: JSON.stringify({ name: LIST, folderId }) })).json()).id;
+  }
+  const seen = new Map();
+  for (const s of paid) seen.set(emailOf(s), firstName(s.customer_details || {}));
+  const send = (withName) => fetch("https://api.brevo.com/v3/contacts/import", {
+    method: "POST", headers: H,
+    body: JSON.stringify({ listIds: [id], updateExistingContacts: true, emptyContactsAttributes: false,
+      jsonBody: [...seen].map(([email, name]) => ({ email, attributes: withName && name ? { PRENOM: name } : {} })) })
+  });
+  let res = await send(true);
+  if (!res.ok) res = await send(false); // si l'attribut PRENOM n'existe pas dans le compte Brevo
+  return res.ok ? seen.size : "erreur " + res.status;
 }
 
 const stopList = (env) => new Set(String(env.STOP || "").toLowerCase().split(/[\s,;]+/).filter(Boolean));
@@ -48,12 +78,12 @@ async function sessions(env, params) {
   return all;
 }
 
-// 1. Panier abandonné : pages créées il y a 2 à 3 h (donc fermées dans la dernière heure).
+// 1. Panier abandonné : pages de paiement créées il y a 2 à 3 jours, jamais payées.
 export async function recover(env, now = Date.now()) {
   const t = Math.floor(now / 1000), stop = stopList(env);
-  const expired = await sessions(env, { status: "expired", "created[gte]": String(t - 3 * HOUR), "created[lt]": String(t - 2 * HOUR) });
-  // Ceux qui ont fini par acheter (même sur une autre page) ne reçoivent rien.
-  const bought = new Set((await sessions(env, { status: "complete", "created[gte]": String(t - 3 * HOUR) })).map(emailOf));
+  const expired = await sessions(env, { status: "expired", "created[gte]": String(t - 3 * DAY), "created[lt]": String(t - 2 * DAY) });
+  // Ceux qui ont fini par acheter depuis (même sur une autre page) ne reçoivent rien.
+  const bought = new Set((await sessions(env, { status: "complete", "created[gte]": String(t - 3 * DAY) })).map(emailOf));
   const seen = new Set();
   let sent = 0;
   for (const s of expired) {
@@ -68,7 +98,7 @@ export async function recover(env, now = Date.now()) {
 
 // 2. Rappel de rachat : commandes payées il y a JOURS jours (fenêtre d'une journée).
 export async function reorder(env, now = Date.now()) {
-  const days = Number(env.JOURS) || 42, stop = stopList(env);
+  const days = Number(env.JOURS) || 28, stop = stopList(env);
   const end = Math.floor(now / 1000) - days * DAY;
   const paid = await sessions(env, { status: "complete", "created[gte]": String(end - DAY), "created[lt]": String(end) });
   const seen = new Set();
@@ -118,8 +148,8 @@ export function mail(name, days) {
     [`Vous avez commandé chez FADE il y a environ ${weeks} semaines. Si votre flacon de Coloration Noir arrive au bout, vous pouvez en reprendre un en deux minutes.`],
     "Reprendre ma coloration", link,
     "Livraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez simplement à cet e-mail.",
-    "Vous recevez ce rappel unique parce que vous avez commandé sur fade-barbers.fr. Pour ne plus recevoir d'e-mail de notre part, répondez « STOP ».");
-  const text = `${name ? "Bonjour " + name : "Bonjour"},\n\nVous avez commandé chez FADE il y a environ ${weeks} semaines. Si votre flacon de Coloration Noir arrive au bout, vous pouvez en reprendre un ici :\n${link}\n\nLivraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez à cet e-mail.\n\nRappel unique. Pour ne plus recevoir d'e-mail de notre part, répondez STOP.`;
+    "Vous recevez ce rappel parce que vous avez commandé sur fade-barbers.fr. Pour ne plus recevoir d'e-mail de notre part, répondez « STOP ».");
+  const text = `${name ? "Bonjour " + name : "Bonjour"},\n\nVous avez commandé chez FADE il y a environ ${weeks} semaines. Si votre flacon de Coloration Noir arrive au bout, vous pouvez en reprendre un ici :\n${link}\n\nLivraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez à cet e-mail.\n\nPour ne plus recevoir d'e-mail de notre part, répondez STOP.`;
   return { subject: "Votre coloration FADE touche à sa fin ?", html, text };
 }
 
