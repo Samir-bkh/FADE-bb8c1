@@ -42,10 +42,15 @@ g.FADE_CONFIG = {
   // Livraison -----------------------------------------------------------
   currency: "EUR",
   freeShippingFrom: 60, // livraison offerte dès ce montant (€). 0 = désactivé.
-  countries: ["FR"], // ajouter "CH" pour ouvrir la Suisse
+  countries: ["FR", "MC"], // pays de la livraison France (Monaco = tarif France à La Poste)
+  // free: true = offerte dès freeShippingFrom (France seulement). countries : pays acceptés par Stripe pour ce mode.
   shipping: [
-    { id: "livraison", label: "Livraison à domicile", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true },
-    { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false }
+    { id: "livraison", label: "Livraison en France", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true, free: true, countries: ["FR", "MC"] },
+    { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false },
+    { id: "relais", label: "Point Mondial Relais (Europe)", desc: "Belgique, Espagne, Allemagne, Italie… 4 à 8 jours", price: 7, needsAddress: true, relay: true,
+      countries: ["BE", "LU", "NL", "ES", "PT", "DE", "AT", "IT", "PL"] },
+    { id: "europe", label: "Livraison hors France (Europe)", desc: "À domicile, 3 à 8 jours. Hors UE : taxes possibles", price: 15, needsAddress: true,
+      countries: ["AD", "AL", "AT", "BA", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "GB", "GI", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "VA"] }
   ],
 
   // Mentions légales ----------------------------------------------------

@@ -81,7 +81,7 @@ const card = (p) => R.card(p, CFG);
 // Total annoncé avant le paiement : pas de mauvaise surprise sur la page Stripe.
 const livre = (p) => {
   const s = CFG.shipping.find((x) => x.needsAddress);
-  return p.price >= CFG.freeShippingFrom ? "Livraison offerte" : `${R.money(Math.round((p.price + s.price) * 100) / 100)} livraison comprise, ou ${R.money(p.price)} en retrait au salon`;
+  return p.price >= CFG.freeShippingFrom ? "Livraison offerte en France" : `${R.money(Math.round((p.price + s.price) * 100) / 100)} livraison comprise, ou ${R.money(p.price)} en retrait au salon`;
 };
 const fill = (s) => s
   .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ)).replace(/{{faq:(\d+)}}/g, (_, n) => R.faq(R.FAQ.slice(0, +n)))

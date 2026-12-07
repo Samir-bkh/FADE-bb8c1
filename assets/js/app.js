@@ -45,7 +45,7 @@
   function ship() { return CFG.shipping.filter(function (s) { return s.id === shipId; })[0] || CFG.shipping[0]; }
   function count() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function subtotal() { return cart.reduce(function (s, l) { return s + byId(l.id).price * l.qty; }, 0); }
-  function shipCost(s, sub) { return s.price > 0 && CFG.freeShippingFrom && sub >= CFG.freeShippingFrom ? 0 : s.price; }
+  function shipCost(s, sub) { return s.free && s.price > 0 && CFG.freeShippingFrom && sub >= CFG.freeShippingFrom ? 0 : s.price; }
   function total() { return subtotal() + shipCost(ship(), subtotal()); }
   /* ---------- navigateur intégré (TikTok, Instagram…) : le panier suit dans le lien ---------- */
   var IN_APP = /musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV|Snapchat/i.test(navigator.userAgent);
@@ -104,7 +104,7 @@
     return '<div class="upsell"><img src="' + kit.image + '" alt="" width="64" height="64"><p>' + txt + '</p><button type="button" class="btn btn--sm" data-upsell="' + (both ? "both" : from) + '">Prendre le kit</button></div>';
   }
   function meter(sub) {
-    if (shipId === "retrait") return "";
+    if (!ship().free) return "";
     var left = CFG.freeShippingFrom - sub;
     return '<div class="meter"><span>' + (left > 0 ? "Plus que <b>" + money(left) + "</b> pour la livraison offerte" : "<b>Livraison offerte</b>") + '</span><div><i style="width:' + Math.min(100, sub / CFG.freeShippingFrom * 100).toFixed(0) + '%"></i></div></div>';
   }
