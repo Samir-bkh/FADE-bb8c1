@@ -1,6 +1,6 @@
 // FADE : e-mails automatiques (Worker Cloudflare « fade-relances », vérifie toutes les heures).
-//  1. Panier abandonné : la page de paiement ferme 2 h après sa création ; dans l'heure qui suit, un client qui a coché la case d'accord
-//     de Stripe et n'a pas acheté entre-temps reçoit UN e-mail avec le lien pour reprendre sa commande.
+//  1. Panier abandonné : le client a coché « M'envoyer un e-mail si je ne termine pas ma commande » dans le panier ;
+//     la page Stripe ferme 2 h après ; s'il n'a pas acheté entre-temps, il reçoit UN e-mail avec son panier.
 //  2. Rappel de rachat : les commandes payées il y a JOURS jours (défaut 28 = 4 semaines) reçoivent
 //     UN e-mail « Votre coloration touche à sa fin ? ». Une journée à la fois : un seul rappel par client.
 //  3. Liste « Clients FADE » dans Brevo : tous les clients y sont ajoutés, pour annoncer les nouveaux
@@ -88,9 +88,11 @@ export async function recover(env, now = Date.now()) {
   const seen = new Set();
   let sent = 0;
   for (const s of expired) {
-    const email = emailOf(s), url = s.after_expiration && s.after_expiration.recovery && s.after_expiration.recovery.url;
-    const ok = s.consent && s.consent.promotions === "opt_in";
-    if (!ok || !email || !url || seen.has(email) || bought.has(email) || stop.has(email)) continue;
+    // Seulement les clients qui ont coché « M'envoyer un e-mail… » dans le panier (metadata.relance).
+    const m = s.metadata || {}, email = emailOf(s);
+    const ok = m.relance === "oui" && /^[\w-]+:\d+(,[\w-]+:\d+)*$/.test(m.panier || "");
+    const url = ok ? `${SITE}/?panier=${encodeURIComponent(m.panier)}&utm_source=relance&utm_medium=email` : "";
+    if (!ok || !email || seen.has(email) || bought.has(email) || stop.has(email)) continue;
     seen.add(email);
     if (await send(env, email, firstName(s.customer_details || {}), cartMail(firstName(s.customer_details || {}), url), "panier-abandonne")) sent++;
   }
@@ -136,8 +138,8 @@ export function cartMail(name, url) {
     ["Votre commande FADE n'a pas été finalisée. Votre panier est gardé : vous pouvez la reprendre là où vous l'avez laissée."],
     "Reprendre ma commande", url,
     "Livraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez simplement à cet e-mail.",
-    "Vous recevez cet e-mail car vous avez accepté de recevoir nos messages lors du paiement. Pour ne plus en recevoir, répondez « STOP ».");
-  const text = `${name ? "Bonjour " + name : "Bonjour"},\n\nVotre commande FADE n'a pas été finalisée. Vous pouvez la reprendre ici :\n${url}\n\nLivraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez à cet e-mail.\n\nPour ne plus recevoir nos messages, répondez STOP.`;
+    "Vous recevez cet e-mail car vous l'avez demandé dans votre panier sur fade-barbers.fr. C'est le seul envoi pour cette commande.");
+  const text = `${name ? "Bonjour " + name : "Bonjour"},\n\nVotre commande FADE n'a pas été finalisée. Vous pouvez la reprendre ici :\n${url}\n\nLivraison offerte en France dès 60 €, retrait gratuit au salon d'Annemasse. Une question ? Répondez à cet e-mail.\n\nVous recevez cet e-mail car vous l'avez demandé dans votre panier. C'est le seul envoi pour cette commande.`;
   return { subject: "Votre commande FADE vous attend", html, text };
 }
 

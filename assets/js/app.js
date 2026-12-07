@@ -3,7 +3,7 @@
   "use strict";
   var CFG = window.FADE_CONFIG, PRODUCTS = window.FADE_PRODUCTS, R = window.FADE_R;
   var money = R.money, esc = R.esc;
-  var CART_KEY = "fade_cart_v1", SHIP_KEY = "fade_ship_v1";
+  var CART_KEY = "fade_cart_v1", SHIP_KEY = "fade_ship_v1", REM_KEY = "fade_relance_v1";
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   function store(key, val) {
@@ -42,6 +42,12 @@
   /* ---------- panier ---------- */
   var cart = (store(CART_KEY) || []).filter(function (l) { return l && byId(l.id) && l.qty > 0; });
   var shipId = store(SHIP_KEY) || "livraison";
+  /* Rappel par e-mail si le paiement n'est pas fini : seulement si le client coche la case (accord). */
+  var remind = store(REM_KEY) || { on: false, mail: "" };
+  function remindBox() {
+    return '<div class="remind"><label class="remind-check"><input type="checkbox" id="remind-on"' + (remind.on ? " checked" : "") + '><span>M’envoyer un e-mail si je ne termine pas ma commande</span></label>' +
+      '<input class="remind-mail" type="email" id="remind-mail" inputmode="email" autocomplete="email" placeholder="Votre e-mail" aria-label="Votre e-mail" value="' + esc(remind.mail || "") + '"' + (remind.on ? "" : " hidden") + "></div>";
+  }
   function ship() { return CFG.shipping.filter(function (s) { return s.id === shipId; })[0] || CFG.shipping[0]; }
   function count() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function subtotal() { return cart.reduce(function (s, l) { return s + byId(l.id).price * l.qty; }, 0); }
@@ -126,7 +132,7 @@
       foot.innerHTML = '<div class="ship-pick" role="radiogroup" aria-label="Mode de réception">' + CFG.shipping.map(function (x) {
         var c = shipCost(x, sub);
         return '<label><input type="radio" name="ship" value="' + x.id + '"' + (x.id === s.id ? " checked" : "") + '><span><b>' + esc(x.label) + "</b><small>" + esc(x.desc) + "</small></span><em>" + (c ? money(c) : x.id === "retrait" ? "Gratuit" : "Offerte") + "</em></label>";
-      }).join("") + "</div>" +
+      }).join("") + "</div>" + remindBox() +
         '<p class="status-line err" id="pay-status" role="alert" hidden></p>' +
         inAppHelp() +
         '<button class="btn btn--buy btn--block" type="button" id="pay-btn">Payer ' + money(sub + sc) + "</button>" +
@@ -138,11 +144,16 @@
   }
   function pay() {
     var btn = $("#pay-btn"), msg = $("#pay-status"), label = btn.textContent;
+    if (remind.on && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(remind.mail || "")) {
+      msg.hidden = false; msg.textContent = "Indiquez votre e-mail pour le rappel, ou décochez la case.";
+      var m = $("#remind-mail"); if (m) m.focus();
+      return;
+    }
     btn.disabled = true; btn.textContent = "Ouverture du paiement…"; msg.hidden = true;
     track("validation-commande", { paiement: "carte", livraison: shipId, articles: count(), montant: total() });
     fetch("/api/checkout", {
       method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ items: cart, shipping: shipId })
+      body: JSON.stringify({ items: cart, shipping: shipId, relance: remind.on && remind.mail ? remind.mail : "" })
     }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || ""); return j; }); })
       .then(function (j) { location.href = j.url; })
       .catch(function () {
@@ -194,6 +205,13 @@
     });
     document.addEventListener("change", function (e) {
       if (e.target.name === "ship") { shipId = e.target.value; store(SHIP_KEY, shipId); renderCart(); var r = $('input[name="ship"]:checked'); if (r) r.focus({ preventScroll: true }); }
+      if (e.target.id === "remind-on") {
+        remind.on = e.target.checked; store(REM_KEY, remind);
+        var m = $("#remind-mail"); if (m) { m.hidden = !remind.on; if (remind.on && !m.value) m.focus(); }
+      }
+    });
+    document.addEventListener("input", function (e) {
+      if (e.target.id === "remind-mail") { remind.mail = e.target.value.trim(); store(REM_KEY, remind); }
     });
   }
 
