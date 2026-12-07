@@ -1,6 +1,6 @@
-// FADE : e-mails automatiques (Worker Cloudflare « fade-relances », lancé une fois par jour, le matin).
-//  1. Panier abandonné : un client qui n'a pas fini de payer il y a 2 jours, qui a coché la case d'accord
-//     de Stripe et n'a pas acheté depuis, reçoit UN e-mail avec le lien pour reprendre sa commande.
+// FADE : e-mails automatiques (Worker Cloudflare « fade-relances », vérifie toutes les heures).
+//  1. Panier abandonné : la page de paiement ferme 2 h après sa création ; dans l'heure qui suit, un client qui a coché la case d'accord
+//     de Stripe et n'a pas acheté entre-temps reçoit UN e-mail avec le lien pour reprendre sa commande.
 //  2. Rappel de rachat : les commandes payées il y a JOURS jours (défaut 28 = 4 semaines) reçoivent
 //     UN e-mail « Votre coloration touche à sa fin ? ». Une journée à la fois : un seul rappel par client.
 //  3. Liste « Clients FADE » dans Brevo : tous les clients y sont ajoutés, pour annoncer les nouveaux
@@ -15,18 +15,19 @@
 // Sans clé Stripe ou Brevo, il ne fait rien.
 
 const SITE = "https://fade-barbers.fr";
-const DAY = 86400;
+const HOUR = 3600, DAY = 86400;
 const LIST = "Clients FADE";
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(tick(env, event.scheduledTime)); },
-  async fetch() { return new Response("FADE relances : actif (une fois par jour).", { headers: { "content-type": "text/plain; charset=utf-8" } }); }
+  async fetch() { return new Response("FADE relances : actif (paniers chaque heure, rachat et liste clients chaque matin).", { headers: { "content-type": "text/plain; charset=utf-8" } }); }
 };
 
 export async function tick(env, now = Date.now()) {
   if (!env.STRIPE_SECRET_KEY || !env.BREVO_API_KEY || !env.FROM_EMAIL) return { skipped: "réglages manquants" };
   const out = {};
   out.paniers = await recover(env, now);
+  if (new Date(now).getUTCHours() !== 8) return out; // le reste : une fois par jour, le matin
   out.rachat = await reorder(env, now);
   out.clients = await syncClients(env, now).catch(() => "erreur");
   return out;
@@ -78,12 +79,12 @@ async function sessions(env, params) {
   return all;
 }
 
-// 1. Panier abandonné : pages de paiement créées il y a 2 à 3 jours, jamais payées.
+// 1. Panier abandonné : pages créées il y a 2 à 3 h (fermées dans la dernière heure), jamais payées.
 export async function recover(env, now = Date.now()) {
   const t = Math.floor(now / 1000), stop = stopList(env);
-  const expired = await sessions(env, { status: "expired", "created[gte]": String(t - 3 * DAY), "created[lt]": String(t - 2 * DAY) });
+  const expired = await sessions(env, { status: "expired", "created[gte]": String(t - 3 * HOUR), "created[lt]": String(t - 2 * HOUR) });
   // Ceux qui ont fini par acheter depuis (même sur une autre page) ne reçoivent rien.
-  const bought = new Set((await sessions(env, { status: "complete", "created[gte]": String(t - 3 * DAY) })).map(emailOf));
+  const bought = new Set((await sessions(env, { status: "complete", "created[gte]": String(t - 3 * HOUR) })).map(emailOf));
   const seen = new Set();
   let sent = 0;
   for (const s of expired) {
