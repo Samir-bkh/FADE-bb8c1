@@ -41,7 +41,7 @@ g.FADE_CONFIG = {
 
   // Livraison -----------------------------------------------------------
   currency: "EUR",
-  freeShippingFrom: 60, // livraison offerte dès ce montant (€). 0 = désactivé.
+  freeShippingFrom: 100, // livraison offerte dès ce montant (€). 0 = désactivé.
   countries: ["FR", "MC"], // pays de la livraison France (Monaco = tarif France à La Poste)
   // free: true = offerte dès freeShippingFrom (France seulement). countries : pays acceptés par Stripe pour ce mode.
   shipping: [

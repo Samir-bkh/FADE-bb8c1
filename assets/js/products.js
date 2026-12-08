@@ -87,7 +87,7 @@ g.FADE_PRODUCTS = [
     hidden: true, // à revoir : 100 € > 4 × 24,99 €
     promise: "Le format des barbiers : 25 € le flacon au lieu de 30 €.",
     desc: "Quatre flacons de coloration semi-permanente Noir, pour les salons ou pour ne jamais tomber à court.",
-    benefits: ["25 € le flacon au lieu de 30 €", "Livraison offerte", "Même formule prête à l'emploi"],
+    benefits: ["25 € le flacon au lieu de 30 €", "Retrait gratuit au salon d'Annemasse", "Même formule prête à l'emploi"],
     included: ["4 flacons de coloration semi-permanente Noir 60 ml"],
     usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez à l'embout ou à l'airbrush FADE.", "Pas besoin de rincer."],
     warning: ALLERGIE

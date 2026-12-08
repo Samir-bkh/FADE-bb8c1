@@ -75,7 +75,7 @@
     ["Quelle teinte choisir ?", "La coloration existe en noir. Elle est faite pour les barbes et cheveux foncés. Si vous êtes châtain clair ou blond, écrivez-nous avant de commander."],
     ["Faut-il rincer ?", "Non. Le produit est déjà mélangé et s'applique directement, sans rinçage."],
     ["Et les allergies ?", "Comme pour toute coloration, faites un test 48 h avant chaque application et lisez l'étiquette. En cas de doute ou d'antécédent allergique, n'appliquez pas le produit."],
-    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en Colissimo suivi en France (5,90 €, offert dès 60 €). Europe : à domicile 15 €, 3 à 8 jours ouvrés. Le retrait au salon d'Annemasse est gratuit."],
+    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en Colissimo suivi en France (5,90 €, offert dès 100 €). Europe : à domicile 15 €, 3 à 8 jours ouvrés. Le retrait au salon d'Annemasse est gratuit."],
     ["Et si je change d'avis ?", "Vous avez 14 jours après réception pour vous rétracter. Pour des raisons d'hygiène, une coloration descellée ne peut pas être reprise."]
   ];
   function faq(list) {

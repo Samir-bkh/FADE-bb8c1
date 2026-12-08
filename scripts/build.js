@@ -96,8 +96,8 @@ const fill = (s) => s
 
 /* Pages fixes */
 const PAGES = {
-  "index.html": ["home", "FADE Barbers : combler les golfes et redessiner le contour", "La coloration noire des barbiers : golfes comblés, contour net, barbe densifiée. Sans greffe, effet temporaire. Livraison offerte dès 60 €."],
-  "boutique.html": ["shop", "Boutique FADE : kit airbrush et coloration barbe", "Kit airbrush, airbrush sans fil et coloration noire pour barbe et contours. Livraison offerte dès 60 €, retrait gratuit à Annemasse."],
+  "index.html": ["home", "FADE Barbers : combler les golfes et redessiner le contour", "La coloration noire des barbiers : golfes comblés, contour net, barbe densifiée. Sans greffe, effet temporaire. Livraison offerte dès 100 €."],
+  "boutique.html": ["shop", "Boutique FADE : kit airbrush et coloration barbe", "Kit airbrush, airbrush sans fil et coloration noire pour barbe et contours. Livraison offerte dès 100 €, retrait gratuit à Annemasse."],
   "a-propos.html": ["about", "Le salon derrière FADE, Annemasse", "FADE est la marque de Je suis passé chez Souf, barbier à Annemasse."],
   "contact.html": ["contact", "Contact et questions fréquentes, FADE", "Conseil produit, suivi de commande, tarif salon. Instagram, téléphone, e-mail."],
   "legal.html": ["legal", "Informations légales, FADE", "Mentions légales, conditions de vente et confidentialité."],
