@@ -10,7 +10,7 @@
   var app = document.getElementById("app");
   var printBox = document.getElementById("print");
   var toastEl = document.getElementById("toast");
-  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true;
+  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true, sc = false, pick = {}; /* pick[id] = { points, choix, prix, chargement, erreur } */
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return n.toFixed(2).replace(".", ",") + " €"; }
@@ -27,7 +27,7 @@
   function groups() {
     var g = { envoi: [], retrait: [], fait: [] };
     orders.forEach(function (o) {
-      if (o.etat === "envoye" || o.etat === "retire") g.fait.push(o);
+      if (o.etat === "envoye" || o.etat === "retire" || o.etat === "livre") g.fait.push(o);
       else if (o.mode === "retrait") g.retrait.push(o);
       else g.envoi.push(o);
     });
@@ -47,7 +47,7 @@
     return api("orders").then(function (j) {
       busy = false;
       if (j._status === 401) return loginView();
-      if (j.error) { error = j.error; } else { error = ""; orders = j.orders || []; kv = j.kv !== false; }
+      if (j.error) { error = j.error; } else { error = ""; orders = j.orders || []; kv = j.kv !== false; sc = !!j.sendcloud; }
       render();
     }).catch(function () { busy = false; error = "Pas de connexion internet ?"; render(); });
   }
@@ -82,13 +82,32 @@
     if (o.adresse && o.etat === "a_faire") h += '<div class="addr">' + esc(addrText(o)) + "</div>";
     h += '<div class="contact">' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/\s/g, "")) + '">' + esc(o.tel) + "</a>" : "") + (o.email ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + "</a>" : "") + "</div>";
 
-    if (o.etat === "envoye" || o.etat === "retire") {
-      h += '<p class="done-info">' + (o.etat === "envoye" ? "Colis déposé" : "Récupéré au salon") + (o.le ? " " + when(o.le) : "") + (o.suivi ? " · suivi " + esc(o.suivi) : "") + (o.mail ? " · client prévenu" : "") + "</p>" +
+    if (o.etat === "envoye" || o.etat === "retire" || o.etat === "livre") {
+      h += '<p class="done-info">' + (o.etat === "livre" ? "Livré ✓" : o.etat === "envoye" ? "En route · colis déposé" : "Récupéré au salon") + (o.le ? " " + when(o.le) : "") + (o.suivi ? " · suivi " + esc(o.suivi) : "") + (o.mail ? " · client prévenu" : "") + "</p>" + (o.tlink ? '<p class="meta"><a href="' + esc(o.tlink) + '" target="_blank" rel="noopener">Voir le suivi du colis</a></p>' : "") +
         '<div class="actions"><button class="btn btn--ghost btn--full" data-act="undo" data-id="' + esc(o.id) + '">Remettre ' + (o.mode === "retrait" ? "dans les retraits" : "à envoyer") + "</button></div>";
     } else if (o.mode === "retrait") {
       h += '<div class="actions">' + (o.tel ? '<a class="btn" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="tel:' + esc(o.tel.replace(/\s/g, "")) + '">Appeler</a>' : '<span></span>') +
         '<button class="btn btn--dark" data-act="retire" data-id="' + esc(o.id) + '">Récupéré ✓</button></div>';
     } else {
+      if (sc && o.parcel) {
+        h += '<p class="ready">Étiquette prête' + (o.transporteur ? " · " + esc(o.transporteur) : "") + (o.suivi ? " · suivi " + esc(o.suivi) : "") + "</p>" +
+          '<div class="actions"><a class="btn btn--dark btn--full btn--link" href="/api/admin/pdf?parcel=' + encodeURIComponent(o.parcel) + '" target="_blank" rel="noopener">Imprimer l’étiquette (PDF)</a>' +
+          '<button class="btn" data-act="print" data-id="' + esc(o.id) + '">Fiche colis</button><button class="btn btn--ok" data-act="shipnow" data-id="' + esc(o.id) + '">Colis déposé ✓</button></div>' +
+          '<p class="hint">« Colis déposé » envoie tout seul au client l’e-mail avec le numéro de suivi.</p>';
+        return h + "</article>";
+      }
+      var pk = pick[o.id];
+      if (sc && pk) {
+        h += '<div class="pick"><p class="pick-t">' + (o.mode === "relais" ? "Point relais où livrer :" : "Créer l’étiquette Colissimo ?") + "</p>";
+        if (pk.chargement) h += '<p class="meta">Recherche…</p>';
+        if (pk.erreur) h += '<p class="msg err">' + esc(pk.erreur) + "</p>";
+        (pk.points || []).forEach(function (p) {
+          h += '<label class="pt"><input type="radio" name="pt-' + esc(o.id) + '" value="' + esc(p.id) + '"' + (pk.choix === p.id ? " checked" : "") + ' data-act="choose" data-id="' + esc(o.id) + '"><span><b>' + esc(p.nom) + "</b><br>" + esc(p.adresse) + (p.km != null ? " · " + String(p.km).replace(".", ",") + " km" : "") + (p.type === "locker" ? " · casier" : "") + "</span></label>";
+        });
+        if (!pk.chargement && (o.mode !== "relais" || pk.choix)) h += '<p class="hint">L’étiquette est payée sur le compte Sendcloud' + (pk.prix ? " (environ " + money(pk.prix) + ")" : "") + ".</p>";
+        h += '<div class="actions"><button class="btn" data-act="pickcancel" data-id="' + esc(o.id) + '">Annuler</button><button class="btn btn--dark" data-act="create" data-id="' + esc(o.id) + '"' + (pk.chargement || (o.mode === "relais" && !pk.choix) ? " disabled" : "") + ">Créer l’étiquette</button></div></div>";
+        return h + "</article>";
+      }
       h += '<div class="actions"><button class="btn btn--dark btn--full" data-act="label" data-id="' + esc(o.id) + '">Imprimer l’étiquette</button>' +
         '<button class="btn" data-act="copy" data-id="' + esc(o.id) + '">Copier l’adresse</button><button class="btn" data-act="print" data-id="' + esc(o.id) + '">Fiche colis</button>' +
         '<button class="btn btn--ok btn--full" data-act="ship" data-id="' + esc(o.id) + '">Colis déposé ✓</button></div>';
@@ -167,6 +186,7 @@
       if (j._status === 401) return loginView("Reconnectez-vous.");
       if (!j.ok) { toast(j.error || "Erreur, réessayez"); return; }
       var o = find(id); if (o) { o.etat = j.etat; o.suivi = j.suivi; o.le = j.le; o.mail = j.mail; }
+      if (j.etat === "a_faire" && o && !o.parcel) o.suivi = "";
       openShip = null; render();
       toast(etat === "envoye" ? (j.mailed ? "Déposé · client prévenu par e-mail" : "Marqué comme déposé") : etat === "retire" ? "Marqué récupéré" : "Remis en attente");
     }).catch(function () { toast("Pas de connexion internet ?"); });
@@ -184,6 +204,29 @@
       var txt = addrText(o) + (o.tel ? "\nTél. " + o.tel : "");
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("Adresse copiée"); }, function () { window.prompt("Copiez l’adresse :", txt); });
     } else if (act === "print") printOrders([o]);
+    else if (act === "label" && sc) {
+      pick[o.id] = { chargement: true }; render();
+      if (o.mode === "relais") {
+        api("points?id=" + encodeURIComponent(o.id)).then(function (j) {
+          if (j._status === 401) return loginView("Reconnectez-vous.");
+          pick[o.id] = j.error ? { erreur: j.error } : { points: j.points || [], prix: j.prix, choix: "" };
+          if (!j.error && !(j.points || []).length) pick[o.id].erreur = "Aucun point relais trouvé près de cette adresse.";
+          render();
+        }).catch(function () { pick[o.id] = { erreur: "Pas de connexion internet ?" }; render(); });
+      } else { pick[o.id] = {}; render(); }
+    }
+    else if (act === "choose") { if (pick[o.id]) { pick[o.id].choix = t.value; render(); } }
+    else if (act === "pickcancel") { delete pick[o.id]; render(); }
+    else if (act === "create") {
+      var pk2 = pick[o.id] || {}; t.disabled = true; t.textContent = "Création…";
+      api("label", { id: o.id, point: pk2.choix || "" }).then(function (j) {
+        if (j._status === 401) return loginView("Reconnectez-vous.");
+        if (!j.ok) { pk2.erreur = j.error || "Erreur, réessayez"; render(); return; }
+        delete pick[o.id]; o.parcel = j.parcel; o.suivi = j.suivi || o.suivi; o.tlink = j.tlink || ""; o.transporteur = j.transporteur || "";
+        render(); toast("Étiquette créée : appuyez sur « Imprimer l’étiquette »");
+      }).catch(function () { pk2.erreur = "Pas de connexion internet ?"; render(); });
+    }
+    else if (act === "shipnow") { t.disabled = true; setState(o.id, "envoye", { suivi: o.suivi || "", prevenir: true }); }
     else if (act === "label") {
       var l = LABEL[o.mode] || LABEL.livraison, txt2 = addrText(o) + (o.tel ? "\nTél. " + o.tel : "");
       var go = function () { toast("Adresse copiée : collez-la sur " + l[0]); setTimeout(function () { window.open(l[1], "_blank", "noopener"); }, 600); };

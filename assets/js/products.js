@@ -21,6 +21,7 @@ var ALLERGIE = "Faites un test d'allergie 48 h avant chaque application. Évitez
 g.FADE_PRODUCTS = [
   {
     id: "kit-airbrush",
+    poids: 650, // grammes, emballage compris (pour l'étiquette Sendcloud) — À VÉRIFIER sur une balance
     name: "Kit Airbrush",
     category: "coffret",
     price: 94.99,
@@ -40,6 +41,7 @@ g.FADE_PRODUCTS = [
   },
   {
     id: "airbrush",
+    poids: 450, // grammes, emballage compris (pour l'étiquette Sendcloud) — À VÉRIFIER sur une balance
     name: "Airbrush FADE",
     category: "accessoire",
     price: 74.99, // depuis le 08/12/2026 (70 € avant) : pas de prix barré
@@ -56,6 +58,7 @@ g.FADE_PRODUCTS = [
   },
   {
     id: "coloration-noir",
+    poids: 200, // grammes, emballage compris (pour l'étiquette Sendcloud) — À VÉRIFIER sur une balance
     name: "Coloration Noir 60 ml",
     category: "coloration",
     price: 26.99, // depuis le 08/12/2026 (24,99 € avant) : pas de prix barré
@@ -72,6 +75,7 @@ g.FADE_PRODUCTS = [
   },
   {
     id: "pack-4-colorations",
+    poids: 800, // grammes, emballage compris (pour l'étiquette Sendcloud) — À VÉRIFIER sur une balance
     name: "Pack 4 colorations Noir",
     category: "coffret",
     price: 100,

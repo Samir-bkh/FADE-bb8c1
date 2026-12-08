@@ -25,9 +25,29 @@ if (!process.env.STRIPE_SECRET_KEY) {
     fake("nassim", 400, "Nassim Roux", "relais", { line1: "10 rue de la Paix", postal_code: "13001", city: "Marseille", country: "FR" }, [["Coloration Noir 60 ml", 2, 2699]], "+33 6 22 33 44 55")
   ];
   globalThis.FADE_FAKE = FAKE;
+  // Faux Sendcloud : offres, points relais, étiquette (PDF d'exemple), suivi. Rien n'est acheté.
+  const PDF = ["%PDF-1.4", "1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 283 425]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj 4 0 obj<</Length 60>>stream",
+    "BT /F1 18 Tf 30 380 Td (ETIQUETTE DE TEST) Tj ET", "endstream endobj 5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj", "trailer<</Root 1 0 R>>", "%%EOF"].join(String.fromCharCode(10));
+  const fakeSendcloud = (url, init) => {
+    const body = init.body ? JSON.parse(init.body) : {};
+    console.log("Sendcloud simulé :", init.method || "GET", url.replace(/^.*api\/v3\//, ""));
+    const ok = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { "Content-Type": "application/json" } });
+    if (url.includes("shipping-options")) return ok({ data: body.functionalities && body.functionalities.last_mile === "service_point"
+      ? [{ code: "mondial_relay:relay", name: "Mondial Relay Point Relais", carrier: { code: "mondial_relay" }, contract: { id: 1 }, quotes: [{ price: { total: { value: "3.34", currency: "EUR" } } }] }]
+      : [{ code: "colissimo:home", name: "Colissimo Domicile", carrier: { code: "colissimo" }, contract: { id: 2 }, quotes: [{ price: { total: { value: "5.49", currency: "EUR" } } }] }] });
+    if (url.includes("service-points")) return ok({ data: { results: [
+      { id: 101, name: "Tabac Le Central", address: { street: "rue du Parc", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "servicepoint", distance: 450 },
+      { id: 102, name: "Locker Aldi", address: { street: "rue des Buchillons", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "locker", distance: 1200 },
+      { id: 103, name: "Frankos Pro", address: { street: "rue de l'Industrie", house_number: "2", postal_code: "74100", city: "Annemasse" }, general_shop_type: "servicepoint", distance: 2100 }] } });
+    if (url.includes("shipments/announce")) return ok({ data: { id: "sh-1", parcels: [{ id: 900000 + Math.floor(Math.random() * 1000), status: { code: "READY_TO_SEND" }, tracking_number: body.to_service_point ? "12345678" : "6A99887766554", tracking_url: "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=test&code=TEST" }], errors: [] } }, 201);
+    if (url.includes("/documents/label")) return new Response(PDF, { headers: { "Content-Type": "application/pdf" } });
+    if (url.includes("parcels/tracking/")) return ok({ events: [] });
+    return ok({ errors: [{ detail: "simulation : adresse inconnue" }] }, 404);
+  };
   FAKE[4].custom_fields = [{ key: "point_relais", text: { value: "Tabac Le Central, rue du Parc, Annemasse" } }];
   globalThis.fetch = async (url, init = {}) => {
     url = String(url);
+    if (url.includes("panel.sendcloud.sc")) return fakeSendcloud(url, init);
     if (url.includes("api.brevo.com")) { console.log("E-mail simulé :", JSON.parse(init.body).subject, "→", JSON.parse(init.body).to[0].email); return new Response("{}", { status: 201 }); }
     if (url.includes("checkout/sessions?") && !init.method?.startsWith("P")) return new Response(JSON.stringify({ data: FAKE, has_more: false }));
     const one = FAKE.find((s) => url.includes(s.id));
@@ -51,8 +71,8 @@ const F = globalThis.FADE_FAKE || [];
 const mem = new Map(F.length ? [["o:" + F[5].id, { etat: "envoye", suivi: "6A12345678901", le: F[5].created + 30 * 3600, mail: true }], ["o:" + F[6].id, { etat: "envoye", suivi: "12345678", le: F[6].created + 20 * 3600, mail: true }]] : []);
 const KV = { async list({ prefix }) { return { keys: [...mem].filter(([k]) => k.startsWith(prefix)).map(([name, metadata]) => ({ name, metadata })), list_complete: true }; },
   async getWithMetadata(k) { return { value: mem.has(k) ? "" : null, metadata: mem.get(k) || null }; }, async put(k, v, o) { mem.set(k, (o && o.metadata) || {}); } };
-const adminEnv = { STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY, ADMIN_CODE: process.env.ADMIN_CODE || "apercu-fade", COMMANDES: KV, BREVO_API_KEY: process.env.STRIPE_SECRET_KEY === "simulation" ? "simulation" : "" };
-for (const n of ["login", "orders", "mark"]) api[`/api/admin/${n}`] = (req) => admin[n](req, adminEnv);
+const adminEnv = { SENDCLOUD_PUBLIC_KEY: F.length ? "simulation" : "", SENDCLOUD_SECRET_KEY: F.length ? "simulation" : "", STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY, ADMIN_CODE: process.env.ADMIN_CODE || "apercu-fade", COMMANDES: KV, BREVO_API_KEY: process.env.STRIPE_SECRET_KEY === "simulation" ? "simulation" : "" };
+for (const [n, f] of [["login", "login"], ["orders", "orders"], ["mark", "mark"], ["label", "label"], ["pdf", "pdf"], ["points", "relayPoints"], ["diag", "diag"]]) api[`/api/admin/${n}`] = (req) => admin[f](req, adminEnv);
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".mp4": "video/mp4", ".woff2": "font/woff2", ".webmanifest": "application/manifest+json", ".xml": "text/xml", ".txt": "text/plain" };
 const csp = (fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8").match(/Content-Security-Policy = "(.*)"/) || [])[1].replace("; upgrade-insecure-requests", "");
 http.createServer(async (req, res) => {
@@ -60,8 +80,8 @@ http.createServer(async (req, res) => {
   if (api[u.pathname]) {
     const chunks = []; for await (const c of req) chunks.push(c);
     const r = await api[u.pathname](new Request(u, { method: req.method, headers: { "Content-Type": "application/json", cookie: req.headers.cookie || "" }, body: req.method === "POST" ? Buffer.concat(chunks) : undefined }));
-    const out = { "Content-Type": "application/json" }; if (r.headers.get("set-cookie")) out["Set-Cookie"] = r.headers.get("set-cookie");
-    res.writeHead(r.status, out); return res.end(await r.text());
+    const out = { "Content-Type": r.headers.get("content-type") || "application/json" }; if (r.headers.get("set-cookie")) out["Set-Cookie"] = r.headers.get("set-cookie");
+    res.writeHead(r.status, out); return res.end(Buffer.from(await r.arrayBuffer()));
   }
   if (req.method === "POST") { const chunks = []; for await (const c of req) chunks.push(c); console.log("Formulaire simulé :", Buffer.concat(chunks).toString()); res.writeHead(200); return res.end("ok"); }
   let f = path.normalize(path.join(ROOT, "dist", decodeURIComponent(u.pathname)));
