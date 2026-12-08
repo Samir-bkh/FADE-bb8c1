@@ -144,14 +144,17 @@ write("_redirects", "/produit.html /boutique.html 301\n/commande.html /boutique.
 const toml = fs.readFileSync(path.join(ROOT, "netlify.toml"), "utf8");
 const hdr = (k) => (toml.match(new RegExp(k + ' = "((?:[^"\\\\]|\\\\.)*)"')) || [])[1].replace(/\\"/g, '"');
 write("_headers", "/*\n" + ["Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Cross-Origin-Opener-Policy", "Content-Security-Policy"].map((k) => `  ${k}: ${hdr(k)}`).join("\n") +
-  "\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/img/*\n  Cache-Control: public, max-age=604800\n/assets/video/*\n  Cache-Control: public, max-age=604800\n");
+  "\n/assets/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/img/*\n  Cache-Control: public, max-age=604800\n/assets/video/*\n  Cache-Control: public, max-age=604800\n" +
+  "/commandes\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n/commandes.html\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n");
+/* Page privée des commandes (pour l'expédition) : hors menu, hors sitemap, protégée par code côté serveur. */
+fs.copyFileSync(path.join(ROOT, "admin/commandes.html"), path.join(DIST, "commandes.html"));
 
 const urls = ["index.html", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map((p) => abs(pretty(p)));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+write("robots.txt", `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /commandes\n\nSitemap: ${SITE}/sitemap.xml\n`);
 /* Numéro de version sur le style et les scripts : après une mise en ligne, aucun téléphone ne garde l'ancien code. */
 const hash = require("crypto").createHash("sha1");
-const CODE = ["assets/css/style.css", "assets/js/config.js", "assets/js/products.js", "assets/js/render.js", "assets/js/app.js"];
+const CODE = ["assets/css/style.css", "assets/js/config.js", "assets/js/products.js", "assets/js/render.js", "assets/js/app.js", "assets/js/commandes.js"];
 CODE.forEach((f) => hash.update(fs.readFileSync(path.join(DIST, f))));
 const ver = hash.digest("hex").slice(0, 8);
 for (const f of fs.readdirSync(DIST).filter((n) => n.endsWith(".html"))) {
