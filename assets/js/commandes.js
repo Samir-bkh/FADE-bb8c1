@@ -1,10 +1,12 @@
 /* FADE — page privée « Commandes » (fade-barbers.fr/commandes), pensée pour le téléphone.
- * Onglets : À envoyer · Retraits · Faites. Boutons : copier l'adresse, imprimer, marquer envoyé / récupéré. */
+ * Onglets : À traiter · Retraits · Livrées · Stats. Boutons : imprimer l'étiquette, copier l'adresse, fiche colis, marquer envoyé / récupéré. */
 (function () {
   "use strict";
   var FROM = "FADE Barbers – Je suis passé chez Souf\n1 allée François Truffaut, 74100 Annemasse";
   var PAYS = { FR: "", MC: "MONACO", BE: "BELGIQUE", LU: "LUXEMBOURG", CH: "SUISSE", DE: "ALLEMAGNE", ES: "ESPAGNE", IT: "ITALIE", NL: "PAYS-BAS", PT: "PORTUGAL", AT: "AUTRICHE", GB: "ROYAUME-UNI", IE: "IRLANDE", PL: "POLOGNE" };
-  var MODES = { livraison: "Colissimo France", europe: "Europe – domicile", retrait: "Retrait au salon", relais: "Point relais (ancien)" };
+  var MODES = { livraison: "Colissimo domicile", europe: "Europe – domicile", retrait: "Retrait au salon", relais: "Mondial Relay – point relais" };
+  // Où créer l'étiquette (en attendant la création directe par le site).
+  var LABEL = { relais: ["Mondial Relay", "https://www.mondialrelay.fr/envoi-de-colis/"], livraison: ["La Poste", "https://www.laposte.fr/colissimo-en-ligne"], europe: ["La Poste", "https://www.laposte.fr/colissimo-en-ligne"] };
   var app = document.getElementById("app");
   var printBox = document.getElementById("print");
   var toastEl = document.getElementById("toast");
@@ -75,21 +77,24 @@
     var h = '<article class="card" id="c-' + esc(o.id) + '"><div class="card-head"><p class="who">' + esc(o.nom || "Client") + '</p><span class="meta">' + when(o.date) + "</span></div>" +
       '<span class="badge' + (eu ? " eu" : "") + '">' + esc(MODES[o.mode] || o.mode) + "</span> " +
       '<span class="meta">' + esc(o.no) + " · " + money(o.total) + "</span>" + itemsHtml(o);
+    if (o.relais) h += '<p class="relay"><b>Point relais choisi :</b> ' + esc(o.relais) + "</p>";
+    else if (o.mode === "relais" && o.etat === "a_faire") h += '<p class="relay">Point relais : pas précisé, prendre le plus proche de l’adresse.</p>';
     if (o.adresse && o.etat === "a_faire") h += '<div class="addr">' + esc(addrText(o)) + "</div>";
     h += '<div class="contact">' + (o.tel ? '<a href="tel:' + esc(o.tel.replace(/\s/g, "")) + '">' + esc(o.tel) + "</a>" : "") + (o.email ? '<a href="mailto:' + esc(o.email) + '">' + esc(o.email) + "</a>" : "") + "</div>";
 
     if (o.etat === "envoye" || o.etat === "retire") {
-      h += '<p class="done-info">' + (o.etat === "envoye" ? "Envoyé" : "Récupéré") + (o.le ? " " + when(o.le) : "") + (o.suivi ? " · suivi " + esc(o.suivi) : "") + (o.mail ? " · client prévenu" : "") + "</p>" +
+      h += '<p class="done-info">' + (o.etat === "envoye" ? "Colis déposé" : "Récupéré au salon") + (o.le ? " " + when(o.le) : "") + (o.suivi ? " · suivi " + esc(o.suivi) : "") + (o.mail ? " · client prévenu" : "") + "</p>" +
         '<div class="actions"><button class="btn btn--ghost btn--full" data-act="undo" data-id="' + esc(o.id) + '">Remettre ' + (o.mode === "retrait" ? "dans les retraits" : "à envoyer") + "</button></div>";
     } else if (o.mode === "retrait") {
       h += '<div class="actions">' + (o.tel ? '<a class="btn" style="text-align:center;text-decoration:none;display:flex;align-items:center;justify-content:center" href="tel:' + esc(o.tel.replace(/\s/g, "")) + '">Appeler</a>' : '<span></span>') +
         '<button class="btn btn--dark" data-act="retire" data-id="' + esc(o.id) + '">Récupéré ✓</button></div>';
     } else {
-      h += '<div class="actions"><button class="btn" data-act="copy" data-id="' + esc(o.id) + '">Copier l’adresse</button><button class="btn" data-act="print" data-id="' + esc(o.id) + '">Imprimer</button>' +
-        '<button class="btn btn--dark btn--full" data-act="ship" data-id="' + esc(o.id) + '">Envoyé ✓</button></div>';
+      h += '<div class="actions"><button class="btn btn--dark btn--full" data-act="label" data-id="' + esc(o.id) + '">Imprimer l’étiquette</button>' +
+        '<button class="btn" data-act="copy" data-id="' + esc(o.id) + '">Copier l’adresse</button><button class="btn" data-act="print" data-id="' + esc(o.id) + '">Fiche colis</button>' +
+        '<button class="btn btn--ok btn--full" data-act="ship" data-id="' + esc(o.id) + '">Colis déposé ✓</button></div>';
       if (openShip === o.id) {
-        h += '<form class="ship-form" data-id="' + esc(o.id) + '"><label for="suivi-' + esc(o.id) + '">Numéro de suivi (sur le reçu de la Poste)</label>' +
-          '<input type="text" id="suivi-' + esc(o.id) + '" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ex. 6A12345678901">' +
+        h += '<form class="ship-form" data-id="' + esc(o.id) + '"><label for="suivi-' + esc(o.id) + '">Numéro de suivi (sur l’étiquette ou le reçu)</label>' +
+          '<input type="text" id="suivi-' + esc(o.id) + '" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="' + (o.mode === "relais" ? "ex. 12345678" : "ex. 6A12345678901") + '">' +
           '<p class="hint">Facultatif. Avec le numéro, le client reçoit un e-mail « Votre commande est partie » avec le lien de suivi.</p>' +
           '<label class="check"><input type="checkbox" name="prevenir" checked> Prévenir le client par e-mail</label>' +
           '<div class="actions"><button type="button" class="btn" data-act="cancel">Annuler</button><button type="submit" class="btn btn--dark">Confirmer</button></div></form>';
@@ -98,16 +103,45 @@
     return h + "</article>";
   }
 
+  function stats(g) {
+    var now = new Date(), month0 = new Date(now.getFullYear(), now.getMonth(), 1) / 1000, d30 = now / 1000 - 30 * 864e2;
+    var sum = function (l) { return l.reduce(function (s, o) { return s + o.total; }, 0); };
+    var mo = orders.filter(function (o) { return o.date >= month0; }), l30 = orders.filter(function (o) { return o.date >= d30; });
+    var tile = function (label, val, sub) { return '<div class="tile"><span>' + label + "</span><strong>" + val + "</strong>" + (sub ? "<small>" + sub + "</small>" : "") + "</div>"; };
+    var n = function (k) { return k + (k > 1 ? " commandes" : " commande"); };
+    var h = '<div class="tiles">' + tile("Ce mois-ci", money(sum(mo)), n(mo.length)) + tile("30 derniers jours", money(sum(l30)), n(l30.length)) +
+      tile("Sur 12 mois", money(sum(orders)), n(orders.length)) + tile("Panier moyen", orders.length ? money(sum(orders) / orders.length) : "–", "port compris") + "</div>";
+    var done = g.fait.filter(function (o) { return o.le; }), delay = done.length ? done.reduce(function (s, o) { return s + (o.le - o.date); }, 0) / done.length / 3600 : 0;
+    h += '<div class="tiles">' + tile("À traiter", g.envoi.length + g.retrait.length, g.retrait.length ? g.retrait.length + " retrait(s) au salon" : "") +
+      tile("Livrées", g.fait.length, done.length ? "en " + (delay < 48 ? Math.round(delay) + " h" : Math.round(delay / 24) + " j") + " en moyenne" : "") + "</div>";
+    var weeks = [], w0 = new Date(now); w0.setHours(0, 0, 0, 0); w0.setDate(w0.getDate() - ((w0.getDay() + 6) % 7));
+    for (var i = 7; i >= 0; i--) { (function (a) { weeks.push({ a: a, v: sum(orders.filter(function (o) { return o.date >= a && o.date < a + 7 * 864e2; })) }); })(w0 / 1000 - i * 7 * 864e2); }
+    var max = Math.max.apply(null, weeks.map(function (w) { return w.v; })) || 1;
+    h += '<section class="panel"><h2>Ventes par semaine</h2><div class="weeks">' + weeks.map(function (w, i) {
+      return '<div class="wk"><span class="v">' + (w.v ? Math.round(w.v) + " €" : "") + '</span><i style="height:' + Math.max(2, Math.round(w.v / max * 100)) + '%"></i><span class="d">' + (i === 7 ? "cette sem." : new Date(w.a * 1000).toLocaleDateString("fr-FR", { day: "numeric", month: "numeric" })) + "</span></div>";
+    }).join("") + "</div></section>";
+    var prods = {};
+    orders.forEach(function (o) { o.articles.forEach(function (l) { prods[l.nom] = (prods[l.nom] || 0) + l.qte; }); });
+    var pl = Object.keys(prods).sort(function (a, b) { return prods[b] - prods[a]; }), pmax = pl.length ? prods[pl[0]] : 1;
+    h += '<section class="panel"><h2>Produits vendus</h2>' + (pl.length ? pl.map(function (k) { return '<div class="row"><span>' + esc(k) + "</span><b>" + prods[k] + '</b><i style="width:' + Math.round(prods[k] / pmax * 100) + '%"></i></div>'; }).join("") : '<p class="meta">Aucune vente pour l’instant.</p>') + "</section>";
+    var modes = {}; orders.forEach(function (o) { modes[o.mode] = (modes[o.mode] || 0) + 1; });
+    var port = orders.reduce(function (s, o) { return s + o.port; }, 0);
+    h += '<section class="panel"><h2>Livraison</h2>' + Object.keys(modes).map(function (k) { return '<div class="row"><span>' + esc(MODES[k] || k) + "</span><b>" + modes[k] + "</b></div>"; }).join("") +
+      '<div class="row"><span>Frais de port payés par les clients</span><b>' + money(port) + "</b></div></section>";
+    return h + '<p class="hint">Montants payés par les clients, port compris, avant frais Stripe.</p>';
+  }
+
   function render() {
     var g = groups();
-    var tabs = [["envoi", "À envoyer"], ["retrait", "Retraits"], ["fait", "Faites"]];
+    var tabs = [["envoi", "À traiter"], ["retrait", "Retraits"], ["fait", "Livrées"], ["stats", "Stats"]];
     var h = '<header class="top"><div class="top-row"><h1>Commandes FADE</h1><button class="refresh" data-act="refresh">' + (busy ? "Mise à jour…" : "Actualiser") + "</button></div>" +
-      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" data-tab="' + t[0] + '">' + t[1] + "<b>" + g[t[0]].length + "</b></button>"; }).join("") + "</div></header><main>";
+      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" aria-selected="' + (tab === t[0]) + '" data-tab="' + t[0] + '">' + t[1] + (g[t[0]] ? "<b>" + g[t[0]].length + "</b>" : "") + "</button>"; }).join("") + "</div></header><main>";
     if (error) h += '<p class="msg err">' + esc(error) + "</p>";
     if (!kv) h += '<p class="msg err">Le stockage des états n’est pas branché : les boutons « Envoyé » ne marcheront pas.</p>';
+    if (tab === "stats") { app.innerHTML = h + stats(g) + "</main>"; return; }
     var list = g[tab];
-    if (tab === "envoi" && list.length > 1) h += '<div class="bar"><button class="btn btn--full" style="flex:1" data-act="printall">Imprimer les ' + list.length + " feuilles</button></div>";
-    if (!list.length) h += '<p class="empty">' + (busy ? "Chargement…" : tab === "envoi" ? "Rien à envoyer. 👌" : tab === "retrait" ? "Aucun retrait en attente." : "Rien pour l’instant.") + "</p>";
+    if (tab === "envoi" && list.length > 1) h += '<div class="bar"><button class="btn btn--full" style="flex:1" data-act="printall">Imprimer les ' + list.length + " fiches colis</button></div>";
+    if (!list.length) h += '<p class="empty">' + (busy ? "Chargement…" : tab === "envoi" ? "Tout est traité. Rien à envoyer." : tab === "retrait" ? "Aucun retrait en attente." : "Rien pour l’instant.") + "</p>";
     else h += list.slice(0, tab === "fait" ? 60 : 500).map(card).join("");
     app.innerHTML = h + "</main>";
     if (openShip) { var i = document.getElementById("suivi-" + openShip); if (i) i.focus(); }
@@ -134,7 +168,7 @@
       if (!j.ok) { toast(j.error || "Erreur, réessayez"); return; }
       var o = find(id); if (o) { o.etat = j.etat; o.suivi = j.suivi; o.le = j.le; o.mail = j.mail; }
       openShip = null; render();
-      toast(etat === "envoye" ? (j.mailed ? "Envoyé · client prévenu par e-mail" : "Marqué envoyé") : etat === "retire" ? "Marqué récupéré" : "Remis en attente");
+      toast(etat === "envoye" ? (j.mailed ? "Déposé · client prévenu par e-mail" : "Marqué comme déposé") : etat === "retire" ? "Marqué récupéré" : "Remis en attente");
     }).catch(function () { toast("Pas de connexion internet ?"); });
   }
 
@@ -150,6 +184,11 @@
       var txt = addrText(o) + (o.tel ? "\nTél. " + o.tel : "");
       (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(function () { toast("Adresse copiée"); }, function () { window.prompt("Copiez l’adresse :", txt); });
     } else if (act === "print") printOrders([o]);
+    else if (act === "label") {
+      var l = LABEL[o.mode] || LABEL.livraison, txt2 = addrText(o) + (o.tel ? "\nTél. " + o.tel : "");
+      var go = function () { toast("Adresse copiée : collez-la sur " + l[0]); setTimeout(function () { window.open(l[1], "_blank", "noopener"); }, 600); };
+      (navigator.clipboard ? navigator.clipboard.writeText(txt2) : Promise.reject()).then(go, function () { window.prompt("Copiez l’adresse puis ouvrez " + l[0] + " :", txt2); window.open(l[1], "_blank", "noopener"); });
+    }
     else if (act === "ship") { openShip = openShip === o.id ? null : o.id; render(); }
     else if (act === "retire") { t.disabled = true; setState(o.id, "retire"); }
     else if (act === "undo") { t.disabled = true; setState(o.id, "a_faire"); }

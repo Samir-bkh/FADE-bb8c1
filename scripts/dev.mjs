@@ -19,8 +19,13 @@ if (!process.env.STRIPE_SECRET_KEY) {
     fake("ali", 2, "Ali Benali", "livraison", { line1: "12 rue des Lilas", line2: "Bât. B", postal_code: "69003", city: "Lyon", country: "FR" }, [["Coloration Noir 60 ml", 2, 2499]], "+33 6 12 34 56 78"),
     fake("karim", 20, "Karim Dupont", "livraison", { line1: "5 avenue Jean Jaurès", postal_code: "75019", city: "Paris", country: "FR" }, [["Kit Airbrush", 1, 8900]], "+33 7 00 00 00 00"),
     fake("lucas", 30, "Lucas Peeters", "europe", { line1: "Rue Neuve 45", postal_code: "1000", city: "Bruxelles", country: "BE" }, [["Kit Airbrush", 1, 8900], ["Coloration Noir 60 ml", 1, 2499]], "+32 470 00 00 00"),
-    fake("yanis", 5, "Yanis Haddad", "retrait", null, [["Coloration Noir 60 ml", 1, 2499]], "+33 6 98 76 54 32")
+    fake("yanis", 5, "Yanis Haddad", "retrait", null, [["Coloration Noir 60 ml", 1, 2699]], "+33 6 98 76 54 32"),
+    fake("sofiane", 9, "Sofiane Meziane", "relais", { line1: "8 rue Victor Hugo", postal_code: "74100", city: "Annemasse", country: "FR" }, [["Coloration Noir 60 ml", 1, 2699]], "+33 6 11 22 33 44"),
+    fake("mehdi", 200, "Mehdi Laurent", "livraison", { line1: "3 place Bellecour", postal_code: "69002", city: "Lyon", country: "FR" }, [["Airbrush FADE", 1, 7499]], "+33 6 55 44 33 22"),
+    fake("nassim", 400, "Nassim Roux", "relais", { line1: "10 rue de la Paix", postal_code: "13001", city: "Marseille", country: "FR" }, [["Coloration Noir 60 ml", 2, 2699]], "+33 6 22 33 44 55")
   ];
+  globalThis.FADE_FAKE = FAKE;
+  FAKE[4].custom_fields = [{ key: "point_relais", text: { value: "Tabac Le Central, rue du Parc, Annemasse" } }];
   globalThis.fetch = async (url, init = {}) => {
     url = String(url);
     if (url.includes("api.brevo.com")) { console.log("E-mail simulé :", JSON.parse(init.body).subject, "→", JSON.parse(init.body).to[0].email); return new Response("{}", { status: 201 }); }
@@ -42,7 +47,8 @@ const routes = await import("../lib/api.mjs");
 for (const n of ["checkout", "order", "status"]) api[`/api/${n}`] = (req) => routes[n](req, { STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY });
 // Page Commandes : code d'aperçu « apercu-fade », stockage en mémoire (remis à zéro à chaque lancement).
 const admin = await import("../lib/admin.mjs");
-const mem = new Map();
+const F = globalThis.FADE_FAKE || [];
+const mem = new Map(F.length ? [["o:" + F[5].id, { etat: "envoye", suivi: "6A12345678901", le: F[5].created + 30 * 3600, mail: true }], ["o:" + F[6].id, { etat: "envoye", suivi: "12345678", le: F[6].created + 20 * 3600, mail: true }]] : []);
 const KV = { async list({ prefix }) { return { keys: [...mem].filter(([k]) => k.startsWith(prefix)).map(([name, metadata]) => ({ name, metadata })), list_complete: true }; },
   async getWithMetadata(k) { return { value: mem.has(k) ? "" : null, metadata: mem.get(k) || null }; }, async put(k, v, o) { mem.set(k, (o && o.metadata) || {}); } };
 const adminEnv = { STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY, ADMIN_CODE: process.env.ADMIN_CODE || "apercu-fade", COMMANDES: KV, BREVO_API_KEY: process.env.STRIPE_SECRET_KEY === "simulation" ? "simulation" : "" };
