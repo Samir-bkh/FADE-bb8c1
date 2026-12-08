@@ -47,8 +47,6 @@ g.FADE_CONFIG = {
   shipping: [
     { id: "livraison", label: "Livraison en France", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true, free: true, countries: ["FR", "MC"] },
     { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false },
-    { id: "relais", label: "Point Mondial Relais (Europe)", desc: "Belgique, Espagne, Allemagne, Italie… 4 à 8 jours", price: 7, needsAddress: true, relay: true,
-      countries: ["BE", "LU", "NL", "ES", "PT", "DE", "AT", "IT", "PL"] },
     { id: "europe", label: "Livraison hors France (Europe)", desc: "À domicile, 3 à 8 jours. Hors UE : taxes possibles", price: 15, needsAddress: true,
       countries: ["AD", "AL", "AT", "BA", "BE", "BG", "CH", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "GB", "GI", "GR", "HR", "HU", "IE", "IS", "IT", "LI", "LT", "LU", "LV", "MD", "ME", "MK", "MT", "NL", "NO", "PL", "PT", "RO", "RS", "SE", "SI", "SK", "SM", "VA"] }
   ],
