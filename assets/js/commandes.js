@@ -10,7 +10,7 @@
   var app = document.getElementById("app");
   var printBox = document.getElementById("print");
   var toastEl = document.getElementById("toast");
-  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true, sc = false, pick = {}; /* pick[id] = { points, choix, prix, chargement, erreur } */
+  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true, sc = false, pick = {}, essai = null; /* essai = étiquette d'essai : { enCours, res, erreur, annule } */ /* pick[id] = { points, choix, prix, chargement, erreur } */
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return n.toFixed(2).replace(".", ",") + " €"; }
@@ -147,7 +147,23 @@
     var port = orders.reduce(function (s, o) { return s + o.port; }, 0);
     h += '<section class="panel"><h2>Livraison</h2>' + Object.keys(modes).map(function (k) { return '<div class="row"><span>' + esc(MODES[k] || k) + "</span><b>" + modes[k] + "</b></div>"; }).join("") +
       '<div class="row"><span>Frais de port payés par les clients</span><b>' + money(port) + "</b></div></section>";
-    return h + '<p class="hint">Montants payés par les clients, port compris, avant frais Stripe.</p>';
+    return h + '<p class="hint">Montants payés par les clients, port compris, avant frais Stripe.</p>' + essaiPanel();
+  }
+
+  // Étiquette d'essai : vérifie Sendcloud de bout en bout avec le transporteur de test (gratuit).
+  function essaiPanel() {
+    if (!sc) return "";
+    var e = essai || {}, r = e.res, h = '<section class="panel"><h2>Tester les étiquettes</h2>';
+    if (!r) h += '<p class="meta">Crée une fausse étiquette avec le transporteur de test de Sendcloud : gratuite, jamais envoyée à Mondial Relay. Elle suit exactement le même chemin qu’une vraie.</p>';
+    if (r) {
+      h += r.etapes.map(function (x) { return '<div class="row"><span>' + (x.ok ? "✓ " : "✗ ") + esc(x.etape) + "</span><b>" + esc(x.detail) + "</b></div>"; }).join("");
+      h += '<p class="msg' + (r.ok ? "" : " err") + '">' + (r.ok ? "Tout marche : les vraies étiquettes passeront par le même chemin." : "Un point ne va pas : envoie une capture de cet écran.") + "</p>";
+      h += '<div class="actions"><a class="btn btn--dark btn--full btn--link" href="/api/admin/pdf?parcel=' + encodeURIComponent(r.parcel) + '" target="_blank" rel="noopener">Voir l’étiquette d’essai (PDF)</a>' +
+        (e.annule ? '<p class="meta btn--full">' + esc(e.annule) + "</p>" : '<button class="btn btn--full" data-act="essai-annuler">Supprimer l’étiquette d’essai</button>') + "</div>";
+    }
+    if (e.erreur) h += '<p class="msg err">' + esc(e.erreur) + "</p>";
+    if (!r) h += '<div class="actions"><button class="btn btn--dark btn--full" data-act="essai"' + (e.enCours ? " disabled" : "") + ">" + (e.enCours ? "Test en cours…" : "Créer une étiquette d’essai (gratuite)") + "</button></div>";
+    return h + "</section>";
   }
 
   function render() {
@@ -199,6 +215,21 @@
     if (act === "refresh") return load();
     if (act === "printall") return printOrders(groups().envoi);
     if (act === "cancel") { openShip = null; return render(); }
+    if (act === "essai") {
+      essai = { enCours: true }; render();
+      return api("essai", {}).then(function (j) {
+        if (j._status === 401) return loginView("Reconnectez-vous.");
+        essai = j.error ? { erreur: j.error } : { res: j }; render();
+      }).catch(function () { essai = { erreur: "Pas de connexion internet ?" }; render(); });
+    }
+    if (act === "essai-annuler" && essai && essai.res) {
+      t.disabled = true; t.textContent = "Suppression…";
+      return api("essai", { annuler: essai.res.parcel }).then(function (j) {
+        if (j._status === 401) return loginView("Reconnectez-vous.");
+        if (j.error) essai.erreur = j.error; else essai.annule = "Étiquette d’essai supprimée chez Sendcloud.";
+        render();
+      }).catch(function () { essai.erreur = "Pas de connexion internet ?"; render(); });
+    }
     if (!o) return;
     if (act === "copy") {
       var txt = addrText(o) + (o.tel ? "\nTél. " + o.tel : "");
