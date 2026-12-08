@@ -26,7 +26,7 @@ g.FADE_PRODUCTS = [
     category: "coffret",
     price: 94.99,
     compareAt: 101.98, // airbrush 74,99 € + coloration 26,99 € achetés séparément
-    ship: { livraison: 6.99 }, // colis plus lourd : livraison à domicile 6,99 €
+    ship: { livraison: 6.99, relais: 4.99 }, // colis plus lourd : domicile 6,99 €, point relais 4,99 €
     size: "Airbrush + coloration Noir 60 ml",
     image: M + "kit.webp",
     images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
@@ -45,7 +45,7 @@ g.FADE_PRODUCTS = [
     name: "Airbrush FADE",
     category: "accessoire",
     price: 74.99, // depuis le 08/12/2026 (70 € avant) : pas de prix barré
-    ship: { livraison: 6.99 },
+    ship: { livraison: 6.99, relais: 4.99 },
     size: "Sans fil, livré avec son flacon",
     image: M + "airbrush.webp",
     images: [M + "airbrush.webp", M + "geste-pochoir.webp", M + "geste-fini.webp"],
@@ -80,7 +80,7 @@ g.FADE_PRODUCTS = [
     category: "coffret",
     price: 100,
     compareAt: 107.96, // 4 × 26,99 € achetés séparément
-    ship: { livraison: 6.99 },
+    ship: { livraison: 6.99, relais: 4.99 },
     size: "4 × 60 ml, soit 25 € le flacon",
     image: M + "pack.webp",
     images: [M + "pack.webp", M + "coloration.webp"],
