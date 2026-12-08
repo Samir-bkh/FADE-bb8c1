@@ -75,7 +75,7 @@
     ["Quelle teinte choisir ?", "La coloration existe en noir. Elle est faite pour les barbes et cheveux foncés. Si vous êtes châtain clair ou blond, écrivez-nous avant de commander."],
     ["Faut-il rincer ?", "Non. Le produit est déjà mélangé et s'applique directement, sans rinçage."],
     ["Et les allergies ?", "Comme pour toute coloration, faites un test 48 h avant chaque application et lisez l'étiquette. En cas de doute ou d'antécédent allergique, n'appliquez pas le produit."],
-    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en Colissimo suivi en France (5,90 €, offert dès 100 €). Europe : à domicile 15 €, 3 à 8 jours ouvrés. Le retrait au salon d'Annemasse est gratuit."],
+    ["Quand suis-je livré ?", "Expédition sous 48 h ouvrées, puis 2 à 4 jours ouvrés en France : Colissimo suivi à domicile 5,90 € ou point relais Mondial Relay 4,90 €, offerts dès 100 €. Europe : à domicile 15 €, 3 à 8 jours ouvrés. Le retrait au salon d'Annemasse est gratuit."],
     ["Et si je change d'avis ?", "Vous avez 14 jours après réception pour vous rétracter. Pour des raisons d'hygiène, une coloration descellée ne peut pas être reprise."]
   ];
   function faq(list) {
@@ -98,7 +98,7 @@
       '<ul class="facts"><li>Expédié sous 48 h ouvrées</li><li>Carte, Apple Pay ou Google Pay</li><li>Droit de rétractation de 14 jours</li></ul>' + rating(CFG) +
       '<div class="accs"><details class="acc" open><summary>Dans la boîte</summary><ul>' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></details>" +
       '<details class="acc"><summary>Mode d\'emploi</summary><ol>' + p.usage.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ol></details>" + inci +
-      '<details class="acc"><summary>Livraison et retours</summary><p>Colissimo suivi en France : 5,90 €, offert dès ' + money(CFG.freeShippingFrom) + ". Europe : à domicile 15 €. Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal#livraison\">Conditions complètes</a></p></details></div></div></div>" +
+      '<details class="acc"><summary>Livraison et retours</summary><p>En France : Colissimo suivi à domicile 5,90 € ou point relais Mondial Relay 4,90 €, offerts dès ' + money(CFG.freeShippingFrom) + ". Europe : à domicile 15 €. Retrait gratuit au salon d'Annemasse. 14 jours pour vous rétracter, coloration non descellée. <a href=\"legal#livraison\">Conditions complètes</a></p></details></div></div></div>" +
       '<section class="band band--dark"><div class="wrap"><h2>On a essayé de l\'enlever.</h2>' + tests() + "</div></section>" +
       (p.category === "accessoire" ? "" : '<section class="band band--dark" style="padding-top:0"><div class="wrap two"><div><h2>Sur les golfes aussi.</h2><p class="lead">Coupe au salon, puis ligne redessinée avec la coloration FADE à notre aérographe à compresseur. Faites glisser.</p></div>' + golfes() + "</div></section>") +
       '<section class="band"><div class="wrap two"><div><h2>Avant, après.</h2><p class="lead">Même client, même séance au salon. Faites glisser.</p></div>' + compare() + "</div></section>" +
