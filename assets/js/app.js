@@ -41,7 +41,7 @@
 
   /* ---------- panier ---------- */
   var cart = (store(CART_KEY) || []).filter(function (l) { return l && byId(l.id) && l.qty > 0; });
-  var shipId = store(SHIP_KEY) || "livraison";
+  var shipId = store(SHIP_KEY) || "relais";
   /* Rappel par e-mail si le paiement n'est pas fini : seulement si le client coche la case (accord). */
   var remind = store(REM_KEY) || { on: false, mail: "" };
   function remindBox() {

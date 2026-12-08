@@ -80,10 +80,10 @@ ${main}
 const card = (p) => R.card(p, CFG);
 // Total annoncé avant le paiement : pas de mauvaise surprise sur la page Stripe.
 const livre = (p) => {
-  const s = CFG.shipping.find((x) => x.needsAddress);
+  const s = CFG.shipping.find((x) => x.id === "livraison");
   const sc = CFG.shipPrice(s, [p], p.price), relais = CFG.shipping.find((x) => x.relay);
   if (!sc) return "Livraison offerte en France";
-  return `+ ${R.money(sc)} à domicile${relais ? ", " + R.money(CFG.shipPrice(relais, [p], p.price)) + " en point relais" : ""}, ou retrait gratuit`;
+  return `+ ${relais ? R.money(CFG.shipPrice(relais, [p], p.price)) + " en point relais, " : ""}${R.money(sc)} à domicile, ou retrait gratuit`;
 };
 const fill = (s) => s
   .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ)).replace(/{{faq:(\d+)}}/g, (_, n) => R.faq(R.FAQ.slice(0, +n)))
@@ -120,7 +120,7 @@ for (const [file, [page, title, desc, noindex]] of Object.entries(PAGES)) {
 }
 
 /* Fiches produit */
-const ship = CFG.shipping.find((s) => s.needsAddress);
+const ship = CFG.shipping.find((s) => s.id === "livraison");
 for (const p of products) {
   const file = `produit-${p.id}.html`;
   const schema = {

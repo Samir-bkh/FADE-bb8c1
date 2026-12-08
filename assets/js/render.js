@@ -6,7 +6,7 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function shipLine(p, CFG) {
-    var s = CFG.shipping.filter(function (x) { return x.needsAddress; })[0];
+    var s = CFG.shipping.filter(function (x) { return x.id === "livraison"; })[0];
     return p.price >= CFG.freeShippingFrom ? "Livraison offerte en France" : "+ " + money(s.price) + " de livraison, ou retrait gratuit au salon";
   }
   function price(p) { return '<span class="price">' + money(p.price) + (p.compareAt ? ' <s>' + money(p.compareAt) + "</s>" : "") + "</span>"; }
