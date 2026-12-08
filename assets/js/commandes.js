@@ -112,7 +112,7 @@
       }
       var pk = pick[o.id];
       if (sc && pk) {
-        h += '<div class="pick"><p class="pick-t">' + (o.mode === "relais" ? "Point relais où livrer :" : "Créer l’étiquette Mondial Relay (domicile) ?") + "</p>";
+        h += '<div class="pick"><p class="pick-t">' + (o.mode === "relais" ? "Point relais où livrer :" : "Créer l’étiquette " + (pk.transporteur ? esc(pk.transporteur) : "Mondial Relay") + " (domicile) ?") + "</p>";
         if (pk.chargement) h += '<p class="meta">Recherche…</p>';
         if (pk.erreur) h += '<p class="msg err">' + esc(pk.erreur) + "</p>";
         (pk.points || []).forEach(function (p) {
@@ -274,7 +274,14 @@
           if (!j.error && !(j.points || []).length) pick[o.id].erreur = "Aucun point relais trouvé près de cette adresse.";
           render();
         }).catch(function () { pick[o.id] = { erreur: "Pas de connexion internet ?" }; render(); });
-      } else { pick[o.id] = {}; render(); }
+      } else if (o.demo) { pick[o.id] = {}; render(); }
+      else {
+        api("points?domicile=1&id=" + encodeURIComponent(o.id)).then(function (j) {
+          if (j._status === 401) return loginView("Reconnectez-vous.");
+          pick[o.id] = j.error ? { erreur: j.error } : { prix: j.prix, transporteur: j.transporteur };
+          render();
+        }).catch(function () { pick[o.id] = { erreur: "Pas de connexion internet ?" }; render(); });
+      }
     }
     else if (act === "choose") { if (pick[o.id]) { pick[o.id].choix = t.value; render(); } }
     else if (act === "pickcancel") { delete pick[o.id]; render(); }
