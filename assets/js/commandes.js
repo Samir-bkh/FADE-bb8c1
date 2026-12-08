@@ -4,9 +4,9 @@
   "use strict";
   var FROM = "FADE Barbers – Je suis passé chez Souf\n1 allée François Truffaut, 74100 Annemasse";
   var PAYS = { FR: "", MC: "MONACO", BE: "BELGIQUE", LU: "LUXEMBOURG", CH: "SUISSE", DE: "ALLEMAGNE", ES: "ESPAGNE", IT: "ITALIE", NL: "PAYS-BAS", PT: "PORTUGAL", AT: "AUTRICHE", GB: "ROYAUME-UNI", IE: "IRLANDE", PL: "POLOGNE" };
-  var MODES = { livraison: "Colissimo domicile", europe: "Europe – domicile", retrait: "Retrait au salon", relais: "Mondial Relay – point relais" };
+  var MODES = { livraison: "Mondial Relay – domicile", europe: "Europe – domicile", retrait: "Retrait au salon", relais: "Mondial Relay – point relais" };
   // Où créer l'étiquette (en attendant la création directe par le site).
-  var LABEL = { relais: ["Mondial Relay", "https://www.mondialrelay.fr/envoi-de-colis/"], livraison: ["La Poste", "https://www.laposte.fr/colissimo-en-ligne"], europe: ["La Poste", "https://www.laposte.fr/colissimo-en-ligne"] };
+  var LABEL = { relais: ["Mondial Relay", "https://www.mondialrelay.fr/envoi-de-colis/"], livraison: ["Mondial Relay", "https://www.mondialrelay.fr/envoi-de-colis/"], europe: ["La Poste", "https://www.laposte.fr/colissimo-en-ligne"] };
   var app = document.getElementById("app");
   var printBox = document.getElementById("print");
   var toastEl = document.getElementById("toast");
@@ -98,7 +98,7 @@
       }
       var pk = pick[o.id];
       if (sc && pk) {
-        h += '<div class="pick"><p class="pick-t">' + (o.mode === "relais" ? "Point relais où livrer :" : "Créer l’étiquette Colissimo ?") + "</p>";
+        h += '<div class="pick"><p class="pick-t">' + (o.mode === "relais" ? "Point relais où livrer :" : "Créer l’étiquette Mondial Relay (domicile) ?") + "</p>";
         if (pk.chargement) h += '<p class="meta">Recherche…</p>';
         if (pk.erreur) h += '<p class="msg err">' + esc(pk.erreur) + "</p>";
         (pk.points || []).forEach(function (p) {

@@ -34,7 +34,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
     const ok = (d, st = 200) => new Response(JSON.stringify(d), { status: st, headers: { "Content-Type": "application/json" } });
     if (url.includes("shipping-options")) return ok({ data: body.functionalities && body.functionalities.last_mile === "service_point"
       ? [{ code: "mondial_relay:relay", name: "Mondial Relay Point Relais", carrier: { code: "mondial_relay" }, contract: { id: 1 }, quotes: [{ price: { total: { value: "3.34", currency: "EUR" } } }] }]
-      : [{ code: "colissimo:home", name: "Colissimo Domicile", carrier: { code: "colissimo" }, contract: { id: 2 }, quotes: [{ price: { total: { value: "5.49", currency: "EUR" } } }] }] });
+      : [{ code: "mondial_relay:home_domestic", name: "Mondial Relay Home Domestic", carrier: { code: "mondial_relay" }, contract: { id: 2 }, quotes: [{ price: { total: { value: "5.17", currency: "EUR" } } }] }] });
     if (url.includes("service-points")) return ok({ data: { results: [
       { id: 101, name: "Tabac Le Central", address: { street: "rue du Parc", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "servicepoint", distance: 450 },
       { id: 102, name: "Locker Aldi", address: { street: "rue des Buchillons", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "locker", distance: 1200 },

@@ -42,10 +42,10 @@ g.FADE_CONFIG = {
   // Livraison -----------------------------------------------------------
   currency: "EUR",
   freeShippingFrom: 115, // livraison offerte dès ce montant (€). 0 = désactivé.
-  countries: ["FR", "MC"], // pays de la livraison France (Monaco = tarif France à La Poste)
+  countries: ["FR", "MC"], // pays de la livraison France (Monaco : même tarif que la France)
   // free: true = offerte dès freeShippingFrom (France seulement). countries : pays acceptés par Stripe pour ce mode.
   shipping: [
-    { id: "livraison", label: "Livraison en France", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 4.99, needsAddress: true, free: true, countries: ["FR", "MC"] },
+    { id: "livraison", label: "Livraison en France", desc: "Mondial Relay, 3 à 5 jours ouvrés", price: 4.99, needsAddress: true, free: true, countries: ["FR", "MC"] },
     { id: "relais", label: "Point relais en France", desc: "Mondial Relay, 3 à 5 jours ouvrés", price: 4.9, needsAddress: true, relay: true, free: true, countries: ["FR"] },
     { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false },
     { id: "europe", label: "Livraison hors France (Europe)", desc: "À domicile, 3 à 8 jours. Hors UE : taxes possibles", price: 15, needsAddress: true,
