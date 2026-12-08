@@ -51,7 +51,7 @@
   function ship() { return CFG.shipping.filter(function (s) { return s.id === shipId; })[0] || CFG.shipping[0]; }
   function count() { return cart.reduce(function (s, l) { return s + l.qty; }, 0); }
   function subtotal() { return cart.reduce(function (s, l) { return s + byId(l.id).price * l.qty; }, 0); }
-  function shipCost(s, sub) { return s.free && s.price > 0 && CFG.freeShippingFrom && sub >= CFG.freeShippingFrom ? 0 : s.price; }
+  function shipCost(s, sub) { return CFG.shipPrice(s, cart.map(function (l) { return byId(l.id); }), sub); }
   function total() { return subtotal() + shipCost(ship(), subtotal()); }
   /* ---------- navigateur intégré (TikTok, Instagram…) : le panier suit dans le lien ---------- */
   var IN_APP = /musical_ly|BytedanceWebview|TikTok|Instagram|FBAN|FBAV|Snapchat/i.test(navigator.userAgent);

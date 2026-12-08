@@ -23,13 +23,14 @@ g.FADE_PRODUCTS = [
     id: "kit-airbrush",
     name: "Kit Airbrush",
     category: "coffret",
-    price: 89,
-    compareAt: 94.99, // airbrush 70 € + coloration 24,99 € achetés séparément
+    price: 94.99,
+    compareAt: 101.98, // airbrush 74,99 € + coloration 26,99 € achetés séparément
+    ship: { livraison: 6.99 }, // colis plus lourd : livraison à domicile 6,99 €
     size: "Airbrush + coloration Noir 60 ml",
     image: M + "kit.webp",
     images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
     video: "demo",
-    badge: "5,99 € d'économie",
+    badge: "6,99 € d'économie",
     promise: "Tout ce qu'il faut pour tracer vos contours et densifier votre barbe.",
     desc: "L'airbrush sans fil et la coloration noire utilisés sur nos clients au salon. Vous remplissez, vous masquez, vous pulvérisez.",
     benefits: ["Contours nets avec une simple carte en guise de pochoir", "Comble visuellement les zones clairsemées de la barbe", "Prêt à l'emploi : ni mélange, ni rinçage"],
@@ -41,9 +42,8 @@ g.FADE_PRODUCTS = [
     id: "airbrush",
     name: "Airbrush FADE",
     category: "accessoire",
-    price: 70,
-    compareAt: 80, // prix pratiqué jusqu'au 03/12/2026
-    badge: "Promo -12 %",
+    price: 74.99, // depuis le 08/12/2026 (70 € avant) : pas de prix barré
+    ship: { livraison: 6.99 },
     size: "Sans fil, livré avec son flacon",
     image: M + "airbrush.webp",
     images: [M + "airbrush.webp", M + "geste-pochoir.webp", M + "geste-fini.webp"],
@@ -58,16 +58,14 @@ g.FADE_PRODUCTS = [
     id: "coloration-noir",
     name: "Coloration Noir 60 ml",
     category: "coloration",
-    price: 24.99,
-    compareAt: 30, // prix pratiqué depuis le 22/11/2026 (prix de référence de la promo)
-    badge: "Promo -17 %",
+    price: 26.99, // depuis le 08/12/2026 (24,99 € avant) : pas de prix barré
     size: "Semi-permanente, 60 ml",
     image: M + "coloration.webp",
     images: [M + "coloration.webp", M + "apres.webp", M + "geste-fini.webp"],
     video: "test-serviette",
     promise: "Le noir profond du salon, avec un embout fin pour tracer ligne par ligne.",
     desc: "Coloration semi-permanente pour barbe et cheveux. À l'embout ou à l'airbrush, elle redessine un contour et densifie une barbe.",
-    benefits: ["En promo : 24,99 € au lieu de 30 €", "Déjà mélangée, prête à l'emploi", "Sans rinçage", "S'estompe au fil des lavages, en général en 2 à 3 semaines"],
+    benefits: ["Déjà mélangée, prête à l'emploi", "Sans rinçage", "S'estompe au fil des lavages, en général en 2 à 3 semaines"],
     included: ["1 flacon de coloration semi-permanente Noir 60 ml avec embout"],
     usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez directement à l'embout, ou à l'airbrush FADE.", "Pas besoin de rincer."],
     warning: ALLERGIE
@@ -77,17 +75,18 @@ g.FADE_PRODUCTS = [
     name: "Pack 4 colorations Noir",
     category: "coffret",
     price: 100,
-    compareAt: 120,
+    compareAt: 107.96, // 4 × 26,99 € achetés séparément
+    ship: { livraison: 6.99 },
     size: "4 × 60 ml, soit 25 € le flacon",
     image: M + "pack.webp",
     images: [M + "pack.webp", M + "coloration.webp"],
     video: "test-brosse",
-    badge: "20 € d'économie",
+    badge: "7,96 € d'économie",
     pro: true,
-    hidden: true, // à revoir : 100 € > 4 × 24,99 €
-    promise: "Le format des barbiers : 25 € le flacon au lieu de 30 €.",
+    hidden: true, // masqué en attendant la décision (100 € < 4 × 26,99 €)
+    promise: "Le format des barbiers : 25 € le flacon au lieu de 26,99 €.",
     desc: "Quatre flacons de coloration semi-permanente Noir, pour les salons ou pour ne jamais tomber à court.",
-    benefits: ["25 € le flacon au lieu de 30 €", "Retrait gratuit au salon d'Annemasse", "Même formule prête à l'emploi"],
+    benefits: ["25 € le flacon au lieu de 26,99 €", "Retrait gratuit au salon d'Annemasse", "Même formule prête à l'emploi"],
     included: ["4 flacons de coloration semi-permanente Noir 60 ml"],
     usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez à l'embout ou à l'airbrush FADE.", "Pas besoin de rincer."],
     warning: ALLERGIE

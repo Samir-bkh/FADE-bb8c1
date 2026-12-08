@@ -81,7 +81,9 @@ const card = (p) => R.card(p, CFG);
 // Total annoncé avant le paiement : pas de mauvaise surprise sur la page Stripe.
 const livre = (p) => {
   const s = CFG.shipping.find((x) => x.needsAddress);
-  return p.price >= CFG.freeShippingFrom ? "Livraison offerte en France" : `${R.money(Math.round((p.price + s.price) * 100) / 100)} livraison comprise, ou ${R.money(p.price)} en retrait au salon`;
+  const sc = CFG.shipPrice(s, [p], p.price), relais = CFG.shipping.find((x) => x.relay);
+  if (!sc) return "Livraison offerte en France";
+  return `+ ${R.money(sc)} à domicile${relais ? ", " + R.money(CFG.shipPrice(relais, [p], p.price)) + " en point relais" : ""}, ou retrait gratuit`;
 };
 const fill = (s) => s
   .replace(/{{rating}}/g, R.rating(CFG)).replace(/{{compare}}/g, R.compare()).replace(/{{tests}}/g, R.tests()).replace(/{{faq}}/g, R.faq(R.FAQ)).replace(/{{faq:(\d+)}}/g, (_, n) => R.faq(R.FAQ.slice(0, +n)))
@@ -96,8 +98,8 @@ const fill = (s) => s
 
 /* Pages fixes */
 const PAGES = {
-  "index.html": ["home", "FADE Barbers : combler les golfes et redessiner le contour", "La coloration noire des barbiers : golfes comblés, contour net, barbe densifiée. Sans greffe, effet temporaire. Livraison offerte dès 100 €."],
-  "boutique.html": ["shop", "Boutique FADE : kit airbrush et coloration barbe", "Kit airbrush, airbrush sans fil et coloration noire pour barbe et contours. Livraison offerte dès 100 €, retrait gratuit à Annemasse."],
+  "index.html": ["home", "FADE Barbers : combler les golfes et redessiner le contour", "La coloration noire des barbiers : golfes comblés, contour net, barbe densifiée. Sans greffe, effet temporaire. Livraison offerte dès 115 €."],
+  "boutique.html": ["shop", "Boutique FADE : kit airbrush et coloration barbe", "Kit airbrush, airbrush sans fil et coloration noire pour barbe et contours. Livraison offerte dès 115 €, retrait gratuit à Annemasse."],
   "a-propos.html": ["about", "Le salon derrière FADE, Annemasse", "FADE est la marque de Je suis passé chez Souf, barbier à Annemasse."],
   "contact.html": ["contact", "Contact et questions fréquentes, FADE", "Conseil produit, suivi de commande, tarif salon. Instagram, téléphone, e-mail."],
   "legal.html": ["legal", "Informations légales, FADE", "Mentions légales, conditions de vente et confidentialité."],
@@ -126,7 +128,7 @@ for (const p of products) {
     brand: { "@type": "Brand", name: "FADE Barbers" },
     offers: {
       "@type": "Offer", url: abs(pretty(file)), priceCurrency: "EUR", price: p.price.toFixed(2), availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition",
-      shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: String(p.price >= CFG.freeShippingFrom ? 0 : ship.price), currency: "EUR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" }, deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" } } },
+      shippingDetails: { "@type": "OfferShippingDetails", shippingRate: { "@type": "MonetaryAmount", value: String(CFG.shipPrice(ship, [p], p.price)), currency: "EUR" }, shippingDestination: { "@type": "DefinedRegion", addressCountry: "FR" }, deliveryTime: { "@type": "ShippingDeliveryTime", handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 2, unitCode: "DAY" }, transitTime: { "@type": "QuantitativeValue", minValue: 2, maxValue: 4, unitCode: "DAY" } } },
       hasMerchantReturnPolicy: { "@type": "MerchantReturnPolicy", applicableCountry: "FR", returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow", merchantReturnDays: 14, returnMethod: "https://schema.org/ReturnByMail", returnFees: "https://schema.org/ReturnShippingFees" }
     }
   };

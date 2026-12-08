@@ -41,11 +41,11 @@ g.FADE_CONFIG = {
 
   // Livraison -----------------------------------------------------------
   currency: "EUR",
-  freeShippingFrom: 100, // livraison offerte dès ce montant (€). 0 = désactivé.
+  freeShippingFrom: 115, // livraison offerte dès ce montant (€). 0 = désactivé.
   countries: ["FR", "MC"], // pays de la livraison France (Monaco = tarif France à La Poste)
   // free: true = offerte dès freeShippingFrom (France seulement). countries : pays acceptés par Stripe pour ce mode.
   shipping: [
-    { id: "livraison", label: "Livraison en France", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 5.9, needsAddress: true, free: true, countries: ["FR", "MC"] },
+    { id: "livraison", label: "Livraison en France", desc: "Colissimo suivi, 2 à 4 jours ouvrés", price: 4.99, needsAddress: true, free: true, countries: ["FR", "MC"] },
     { id: "relais", label: "Point relais en France", desc: "Mondial Relay, 3 à 5 jours ouvrés", price: 4.9, needsAddress: true, relay: true, free: true, countries: ["FR"] },
     { id: "retrait", label: "Retrait au salon", desc: "Annemasse, gratuit", price: 0, needsAddress: false },
     { id: "europe", label: "Livraison hors France (Europe)", desc: "À domicile, 3 à 8 jours. Hors UE : taxes possibles", price: 15, needsAddress: true,
@@ -65,6 +65,13 @@ g.FADE_CONFIG = {
     // À COMPLÉTER : composition INCI de la coloration (recopier l'étiquette).
     inci: ""
   }
+};
+// Prix d'un mode de livraison pour un panier : le produit le plus lourd fixe le prix (products[].ship[mode]),
+// offert dès freeShippingFrom pour les modes « free ». Utilisé par le panier, le serveur (Stripe) et le build.
+g.FADE_CONFIG.shipPrice = function (s, prods, sub) {
+  var price = s.price;
+  (prods || []).forEach(function (p) { if (p && p.ship && p.ship[s.id] > price) price = p.ship[s.id]; });
+  return s.free && price > 0 && g.FADE_CONFIG.freeShippingFrom && sub >= g.FADE_CONFIG.freeShippingFrom ? 0 : price;
 };
 if (typeof module === "object" && module.exports) module.exports = g.FADE_CONFIG;
 })(typeof window !== "undefined" ? window : globalThis);

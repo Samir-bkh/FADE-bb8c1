@@ -180,7 +180,7 @@ body[data-page="product"] .site-footer, body[data-page="home"] .site-footer { pa
 }
 
 /* Choisir son offre */
-.offers { display: grid; gap: 16px; } @media (min-width: 760px) { .offers { grid-template-columns: 1fr 1fr; gap: 24px; max-width: 920px; width: 100%; justify-self: center; } }
+.offers { display: grid; gap: 16px; } @media (min-width: 760px) { .offers { grid-template-columns: 1fr 1fr; gap: 24px; max-width: 920px; width: 100%; justify-self: center; } } @media (min-width: 1100px) { .offers { grid-template-columns: repeat(3, 1fr); max-width: 1200px; } }
 .offer { display: grid; gap: 14px; align-content: start; border-radius: 24px; padding: 14px 14px 22px; background: var(--steel); } .offer > :not(.offer-img) { padding-inline: 8px; }
 .offer-flag { justify-self: start; font-size: .8rem; font-weight: 600; background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 12px; }
 .offer-img { border-radius: 16px; overflow: hidden; background: #e4e4e7; } .offer-img img { width: 100%; aspect-ratio: 1; object-fit: cover; }
