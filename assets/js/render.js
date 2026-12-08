@@ -6,8 +6,11 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   function shipLine(p, CFG) {
-    var s = CFG.shipping.filter(function (x) { return x.id === "livraison"; })[0];
-    return p.price >= CFG.freeShippingFrom ? "Livraison offerte en France" : "+ " + money(s.price) + " de livraison, ou retrait gratuit au salon";
+    // Même calcul que le panier (CFG.shipPrice) : point relais, puis domicile (6,99 € avec un airbrush ou un kit).
+    var dom = CFG.shipping.filter(function (x) { return x.id === "livraison"; })[0], rel = CFG.shipping.filter(function (x) { return x.relay; })[0];
+    var d = CFG.shipPrice(dom, [p], p.price);
+    if (!d) return "Livraison offerte en France";
+    return "+ " + (rel ? money(CFG.shipPrice(rel, [p], p.price)) + " en point relais, " : "") + money(d) + " à domicile, ou retrait gratuit au salon";
   }
   function price(p) { return '<span class="price">' + money(p.price) + (p.compareAt ? ' <s>' + money(p.compareAt) + "</s>" : "") + "</span>"; }
 
