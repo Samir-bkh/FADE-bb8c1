@@ -10,7 +10,7 @@
   var app = document.getElementById("app");
   var printBox = document.getElementById("print");
   var toastEl = document.getElementById("toast");
-  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true, sc = false, pick = {}, essai = null; /* essai = étiquette d'essai : { enCours, res, erreur, annule } */ /* pick[id] = { points, choix, prix, chargement, erreur } */
+  var orders = [], tab = sessionStorage.getItem("fade_tab") || "envoi", openShip = null, busy = false, error = "", kv = true, sc = false, pick = {}, essai = null, demo = null; /* demo = commande d'exemple (pour apprendre, rien n'est payé ni envoyé) */ /* essai = étiquette d'essai : { enCours, res, erreur, annule } */ /* pick[id] = { points, choix, prix, chargement, erreur } */
 
   function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function money(n) { return n.toFixed(2).replace(".", ",") + " €"; }
@@ -42,12 +42,26 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
 
+  // Commande d'exemple : fausse commande affichée seulement sur ce téléphone, pour apprendre les boutons.
+  // L'étiquette passe par le transporteur de test de Sendcloud (gratuite) ; rien n'est enregistré ni envoyé au client.
+  function addDemo() {
+    demo = { id: "exemple", demo: true, no: "EXEMPLE", date: Math.floor(Date.now() / 1000), nom: "Client Exemple", email: "", tel: "06 00 00 00 00", mode: "livraison",
+      adresse: { l1: "1 allée François Truffaut", l2: "", cp: "74100", ville: "Annemasse", pays: "FR" }, relais: "",
+      articles: [{ nom: "Kit Airbrush", qte: 1 }, { nom: "Coloration Noir 60 ml", qte: 1 }], total: 121.98, port: 0, etat: "a_faire", suivi: "", le: 0, mail: false, parcel: "", tlink: "", transporteur: "" };
+    orders.push(demo); tab = "envoi"; sessionStorage.setItem("fade_tab", tab); render();
+    var c = document.getElementById("c-exemple"); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" });
+  }
+  function removeDemo() {
+    if (demo && demo.parcel) api("essai", { annuler: demo.parcel }).catch(function () {});
+    orders = orders.filter(function (o) { return !o.demo; }); demo = null; delete pick.exemple; render();
+  }
+
   function load(quiet) {
     if (!quiet) { busy = true; render(); }
     return api("orders").then(function (j) {
       busy = false;
       if (j._status === 401) return loginView();
-      if (j.error) { error = j.error; } else { error = ""; orders = j.orders || []; kv = j.kv !== false; sc = !!j.sendcloud; }
+      if (j.error) { error = j.error; } else { error = ""; orders = (j.orders || []).concat(demo ? [demo] : []); kv = j.kv !== false; sc = !!j.sendcloud; }
       render();
     }).catch(function () { busy = false; error = "Pas de connexion internet ?"; render(); });
   }
@@ -74,7 +88,7 @@
 
   function card(o) {
     var eu = o.mode === "europe";
-    var h = '<article class="card" id="c-' + esc(o.id) + '"><div class="card-head"><p class="who">' + esc(o.nom || "Client") + '</p><span class="meta">' + when(o.date) + "</span></div>" +
+    var h = '<article class="card' + (o.demo ? " card--demo" : "") + '" id="c-' + esc(o.id) + '">' + (o.demo ? '<p class="demo-t">Commande d’exemple : rien n’est payé, rien n’est envoyé. Essayez les boutons.</p>' : "") + '<div class="card-head"><p class="who">' + esc(o.nom || "Client") + '</p><span class="meta">' + when(o.date) + "</span></div>" +
       '<span class="badge' + (eu ? " eu" : "") + '">' + esc(MODES[o.mode] || o.mode) + "</span> " +
       '<span class="meta">' + esc(o.no) + " · " + money(o.total) + "</span>" + itemsHtml(o);
     if (o.relais) h += '<p class="relay"><b>Point relais choisi :</b> ' + esc(o.relais) + "</p>";
@@ -104,7 +118,7 @@
         (pk.points || []).forEach(function (p) {
           h += '<label class="pt"><input type="radio" name="pt-' + esc(o.id) + '" value="' + esc(p.id) + '"' + (pk.choix === p.id ? " checked" : "") + ' data-act="choose" data-id="' + esc(o.id) + '"><span><b>' + esc(p.nom) + "</b><br>" + esc(p.adresse) + (p.km != null ? " · " + String(p.km).replace(".", ",") + " km" : "") + (p.type === "locker" ? " · casier" : "") + "</span></label>";
         });
-        if (!pk.chargement && (o.mode !== "relais" || pk.choix)) h += '<p class="hint">L’étiquette est payée sur le compte Sendcloud' + (pk.prix ? " (environ " + money(pk.prix) + ")" : "") + ".</p>";
+        if (!pk.chargement && (o.mode !== "relais" || pk.choix)) h += o.demo ? '<p class="hint">Exemple : étiquette d’essai gratuite (transporteur de test). En vrai, l’étiquette Mondial Relay est payée sur le compte Sendcloud.</p>' : '<p class="hint">L’étiquette est payée sur le compte Sendcloud' + (pk.prix ? " (environ " + money(pk.prix) + ")" : "") + ".</p>";
         h += '<div class="actions"><button class="btn" data-act="pickcancel" data-id="' + esc(o.id) + '">Annuler</button><button class="btn btn--dark" data-act="create" data-id="' + esc(o.id) + '"' + (pk.chargement || (o.mode === "relais" && !pk.choix) ? " disabled" : "") + ">Créer l’étiquette</button></div></div>";
         return h + "</article>";
       }
@@ -123,6 +137,8 @@
   }
 
   function stats(g) {
+    var real = function (o) { return !o.demo; };
+    var orders = realOrders(); g = { envoi: g.envoi.filter(real), retrait: g.retrait.filter(real), fait: g.fait.filter(real) };
     var now = new Date(), month0 = new Date(now.getFullYear(), now.getMonth(), 1) / 1000, d30 = now / 1000 - 30 * 864e2;
     var sum = function (l) { return l.reduce(function (s, o) { return s + o.total; }, 0); };
     var mo = orders.filter(function (o) { return o.date >= month0; }), l30 = orders.filter(function (o) { return o.date >= d30; });
@@ -175,6 +191,8 @@
     if (!kv) h += '<p class="msg err">Le stockage des états n’est pas branché : les boutons « Envoyé » ne marcheront pas.</p>';
     if (tab === "stats") { app.innerHTML = h + stats(g) + "</main>"; return; }
     var list = g[tab];
+    if (tab === "envoi") h += demo ? '<div class="bar"><button class="btn btn--ghost" style="flex:1" data-act="demo-off">Retirer la commande d’exemple</button></div>'
+      : '<div class="bar"><button class="btn btn--ghost" style="flex:1" data-act="demo-on">Voir une commande d’exemple (pour apprendre)</button></div>';
     if (tab === "envoi" && list.length > 1) h += '<div class="bar"><button class="btn btn--full" style="flex:1" data-act="printall">Imprimer les ' + list.length + " fiches colis</button></div>";
     if (!list.length) h += '<p class="empty">' + (busy ? "Chargement…" : tab === "envoi" ? "Tout est traité. Rien à envoyer." : tab === "retrait" ? "Aucun retrait en attente." : "Rien pour l’instant.") + "</p>";
     else h += list.slice(0, tab === "fait" ? 60 : 500).map(card).join("");
@@ -194,8 +212,18 @@
     setTimeout(function () { window.print(); }, 50);
   }
 
+  function realOrders() { return orders.filter(function (o) { return !o.demo; }); }
   function find(id) { return orders.filter(function (o) { return o.id === id; })[0]; }
   function setState(id, etat, extra) {
+    var d = find(id);
+    if (d && d.demo) {
+      d.etat = etat; d.le = etat === "a_faire" ? 0 : Math.floor(Date.now() / 1000);
+      if (etat === "envoye" && extra && extra.suivi) d.suivi = extra.suivi;
+      if (etat === "envoye" && d.parcel) { api("essai", { annuler: d.parcel }).catch(function () {}); d.parcel = ""; } // l'étiquette d'essai ne sert plus
+      openShip = null; render();
+      toast(etat === "envoye" ? "Exemple : en vrai, le client reçoit l’e-mail de suivi" : "Exemple remis à envoyer");
+      return Promise.resolve();
+    }
     var b = { id: id, etat: etat };
     for (var k in extra || {}) b[k] = extra[k];
     return api("mark", b).then(function (j) {
@@ -213,6 +241,8 @@
     if (t.dataset.tab) { tab = t.dataset.tab; sessionStorage.setItem("fade_tab", tab); openShip = null; render(); window.scrollTo(0, 0); return; }
     var o = find(t.dataset.id), act = t.dataset.act;
     if (act === "refresh") return load();
+    if (act === "demo-on") return addDemo();
+    if (act === "demo-off") return removeDemo();
     if (act === "printall") return printOrders(groups().envoi);
     if (act === "cancel") { openShip = null; return render(); }
     if (act === "essai") {
@@ -248,6 +278,15 @@
     }
     else if (act === "choose") { if (pick[o.id]) { pick[o.id].choix = t.value; render(); } }
     else if (act === "pickcancel") { delete pick[o.id]; render(); }
+    else if (act === "create" && o.demo) {
+      var pkd = pick[o.id] || {}; t.disabled = true; t.textContent = "Création…";
+      api("essai", {}).then(function (j) {
+        if (j._status === 401) return loginView("Reconnectez-vous.");
+        if (j.error || !j.parcel) { pkd.erreur = j.error || "Erreur, réessayez"; render(); return; }
+        delete pick[o.id]; o.parcel = j.parcel; o.suivi = j.suivi || ""; o.transporteur = "transporteur de test (exemple)";
+        render(); toast("Étiquette d’exemple créée : appuyez sur « Imprimer l’étiquette »");
+      }).catch(function () { pkd.erreur = "Pas de connexion internet ?"; render(); });
+    }
     else if (act === "create") {
       var pk2 = pick[o.id] || {}; t.disabled = true; t.textContent = "Création…";
       api("label", { id: o.id, point: pk2.choix || "" }).then(function (j) {
