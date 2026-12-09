@@ -1,0 +1,16 @@
+{
+  "name": "Commandes FADE",
+  "short_name": "Commandes",
+  "description": "Gestion des commandes FADE Barbers",
+  "start_url": "/commandes",
+  "scope": "/commandes",
+  "id": "/commandes",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

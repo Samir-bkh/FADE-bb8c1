@@ -148,6 +148,7 @@ write("_headers", "/*\n" + ["Strict-Transport-Security", "X-Content-Type-Options
   "/commandes\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n/commandes.html\n  X-Robots-Tag: noindex, nofollow\n  Cache-Control: no-store\n");
 /* Page privée des commandes (pour l'expédition) : hors menu, hors sitemap, protégée par code côté serveur. */
 fs.copyFileSync(path.join(ROOT, "admin/commandes.html"), path.join(DIST, "commandes.html"));
+fs.copyFileSync(path.join(ROOT, "admin/commandes.webmanifest"), path.join(DIST, "commandes.webmanifest"));
 
 const urls = ["index.html", "boutique.html", "a-propos.html", "contact.html", "legal.html"].concat(products.map((p) => `produit-${p.id}.html`)).map((p) => abs(pretty(p)));
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join("\n")}\n</urlset>\n`);
