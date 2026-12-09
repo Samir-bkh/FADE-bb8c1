@@ -39,7 +39,7 @@
 
   function api(path, body) {
     return fetch("/api/admin/" + path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), credentials: "same-origin" } : { credentials: "same-origin", cache: "no-store" })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+      .then(function (r) { return r.json().catch(function () { return r.ok ? {} : { error: "Réponse inattendue du serveur (code " + r.status + ")" }; }).then(function (j) { j._status = r.status; return j; }); });
   }
 
   // Commande d'exemple : fausse commande affichée seulement sur ce téléphone, pour apprendre les boutons.
