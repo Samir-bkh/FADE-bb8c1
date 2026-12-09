@@ -25,13 +25,13 @@ g.FADE_PRODUCTS = [
     name: "Kit Airbrush",
     category: "coffret",
     price: 94.99,
-    compareAt: 101.98, // airbrush 74,99 € + coloration 26,99 € achetés séparément
+    compareAt: 100.98, // airbrush 74,99 € + coloration 25,99 € achetés séparément
     ship: { livraison: 6.99, relais: 4.99 }, // colis plus lourd : domicile 6,99 €, point relais 4,99 €
     size: "Airbrush + coloration Noir 60 ml",
     image: M + "kit.webp",
     images: [M + "kit.webp", M + "apres.webp", M + "duo.webp", M + "geste-pochoir.webp"],
     video: "demo",
-    badge: "6,99 € d'économie",
+    badge: "5,99 € d'économie",
     promise: "Tout ce qu'il faut pour tracer vos contours et densifier votre barbe.",
     desc: "L'airbrush sans fil et la coloration noire utilisés sur nos clients au salon. Vous remplissez, vous masquez, vous pulvérisez.",
     benefits: ["Contours nets avec une simple carte en guise de pochoir", "Comble visuellement les zones clairsemées de la barbe", "Prêt à l'emploi : ni mélange, ni rinçage"],
@@ -61,7 +61,7 @@ g.FADE_PRODUCTS = [
     poids: 100, // grammes, produit seul (pesé le 08/12) ; +100 g d\'emballage ajoutés une fois par colis
     name: "Coloration Noir 60 ml",
     category: "coloration",
-    price: 26.99, // depuis le 08/12/2026 (24,99 € avant) : pas de prix barré
+    price: 25.99, // depuis le 09/12/2026 (26,99 € le 08/12, 24,99 € avant) : pas de prix barré, le plus bas des 30 derniers jours étant 24,99 €
     size: "Semi-permanente, 60 ml",
     image: M + "coloration.webp",
     images: [M + "coloration.webp", M + "apres.webp", M + "geste-fini.webp"],
@@ -79,18 +79,18 @@ g.FADE_PRODUCTS = [
     name: "Pack 4 colorations Noir",
     category: "coffret",
     price: 100,
-    compareAt: 107.96, // 4 × 26,99 € achetés séparément
+    compareAt: 103.96, // 4 × 25,99 € achetés séparément
     ship: { livraison: 6.99, relais: 4.99 },
     size: "4 × 60 ml, soit 25 € le flacon",
     image: M + "pack.webp",
     images: [M + "pack.webp", M + "coloration.webp"],
     video: "test-brosse",
-    badge: "7,96 € d'économie",
+    badge: "3,96 € d'économie",
     pro: true,
-    hidden: true, // masqué en attendant la décision (100 € < 4 × 26,99 €)
-    promise: "Le format des barbiers : 25 € le flacon au lieu de 26,99 €.",
+    hidden: true, // masqué en attendant la décision (100 € < 4 × 25,99 €)
+    promise: "Le format des barbiers : 25 € le flacon au lieu de 25,99 €.",
     desc: "Quatre flacons de coloration semi-permanente Noir, pour les salons ou pour ne jamais tomber à court.",
-    benefits: ["25 € le flacon au lieu de 26,99 €", "Retrait gratuit au salon d'Annemasse", "Même formule prête à l'emploi"],
+    benefits: ["25 € le flacon au lieu de 25,99 €", "Retrait gratuit au salon d'Annemasse", "Même formule prête à l'emploi"],
     included: ["4 flacons de coloration semi-permanente Noir 60 ml"],
     usage: ["Travaillez sur une barbe propre et sèche.", "Appliquez à l'embout ou à l'airbrush FADE.", "Pas besoin de rincer."],
     warning: ALLERGIE
