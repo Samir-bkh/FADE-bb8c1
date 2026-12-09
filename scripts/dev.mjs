@@ -17,7 +17,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
     line_items: { data: items.map(([d, q, p]) => ({ description: d, quantity: q, amount_total: q * p })) } });
   const FAKE = [
     fake("ali", 2, "Ali Benali", "livraison", { line1: "12 rue des Lilas", line2: "Bât. B", postal_code: "69003", city: "Lyon", country: "FR" }, [["Coloration Noir 60 ml", 2, 2499]], "+33 6 12 34 56 78"),
-    fake("karim", 20, "Karim Dupont", "livraison", { line1: "5 avenue Jean Jaurès", postal_code: "75019", city: "Paris", country: "FR" }, [["Kit Airbrush", 1, 8900]], "+33 7 00 00 00 00"),
+    fake("karim", 20, "Karim Dupont", "livraison", { line1: "5 avenue Jean Jaurès", postal_code: "75019", city: "Paris", country: "FR" }, [["Kit Airbrush", 1, 8900]], ""), // sans téléphone : pour essayer la saisie à la main
     fake("lucas", 30, "Lucas Peeters", "europe", { line1: "Rue Neuve 45", postal_code: "1000", city: "Bruxelles", country: "BE" }, [["Kit Airbrush", 1, 8900], ["Coloration Noir 60 ml", 1, 2499]], "+32 470 00 00 00"),
     fake("yanis", 5, "Yanis Haddad", "retrait", null, [["Coloration Noir 60 ml", 1, 2699]], "+33 6 98 76 54 32"),
     fake("sofiane", 9, "Sofiane Meziane", "relais", { line1: "8 rue Victor Hugo", postal_code: "74100", city: "Annemasse", country: "FR" }, [["Coloration Noir 60 ml", 1, 2699]], "+33 6 11 22 33 44"),
@@ -41,7 +41,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
       { id: 101, name: "Tabac Le Central", address: { street: "rue du Parc", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "servicepoint", distance: 450 },
       { id: 102, name: "Locker Aldi", address: { street: "rue des Buchillons", house_number: "4", postal_code: "74100", city: "Annemasse" }, general_shop_type: "locker", distance: 1200 },
       { id: 103, name: "Frankos Pro", address: { street: "rue de l'Industrie", house_number: "2", postal_code: "74100", city: "Annemasse" }, general_shop_type: "servicepoint", distance: 2100 }] } });
-    if (url.includes("shipments/announce")) { const pid = 900000 + Math.floor(Math.random() * 1000); if (body.order_number === "ESSAI-FADE") ESSAIS.add(String(pid)); return ok({ data: { id: "sh-1", parcels: [{ id: pid, status: { code: "READY_TO_SEND" }, tracking_number: body.to_service_point ? "12345678" : "6A99887766554", tracking_url: "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=test&code=TEST" }], errors: [] } }, 201); }
+    if (url.includes("shipments/announce")) { if (!(body.to_address && body.to_address.phone_number) && body.order_number !== "ESSAI-FADE") return ok({ errors: [{ detail: "Un numéro de téléphone est requis pour la livraison à domicile." }] }, 400); if (String(body.external_reference_id || "").length > 64) return ok({ errors: [{ detail: "Ensure this value has at most 64 characters (external_reference)." }] }, 400); const pid = 900000 + Math.floor(Math.random() * 1000); if (body.order_number === "ESSAI-FADE") ESSAIS.add(String(pid)); return ok({ data: { id: "sh-1", parcels: [{ id: pid, status: { code: "READY_TO_SEND" }, tracking_number: body.to_service_point ? "12345678" : "6A99887766554", tracking_url: "https://tracking.eu-central-1-0.sendcloud.sc/forward?carrier=test&code=TEST" }], errors: [] } }, 201); }
     if (url.includes("/documents/label")) return new Response(PDF, { headers: { "Content-Type": "application/pdf" } });
     if (url.includes("parcels/tracking/")) return ok({ events: [] });
     if (/api\/v2\/parcels\/\d+\/cancel/.test(url)) return ok({ status: "cancelled", message: "Parcel has been cancelled" });

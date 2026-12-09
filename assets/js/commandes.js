@@ -118,6 +118,10 @@
         (pk.points || []).forEach(function (p) {
           h += '<label class="pt"><input type="radio" name="pt-' + esc(o.id) + '" value="' + esc(p.id) + '"' + (pk.choix === p.id ? " checked" : "") + ' data-act="choose" data-id="' + esc(o.id) + '"><span><b>' + esc(p.nom) + "</b><br>" + esc(p.adresse) + (p.km != null ? " · " + String(p.km).replace(".", ",") + " km" : "") + (p.type === "locker" ? " · casier" : "") + "</span></label>";
         });
+        if (!o.tel && !o.demo && !pk.chargement) {
+          h += '<p class="hint"><b>Ce client n’a pas donné son téléphone</b> (Mondial Relay l’exige). Demandez-le-lui' + (o.email ? ' : <a href="mailto:' + esc(o.email) + '?subject=' + encodeURIComponent("Votre commande FADE " + o.no) + '&body=' + encodeURIComponent("Bonjour, pour expédier votre commande " + o.no + ", Mondial Relay a besoin de votre numéro de téléphone portable. Pouvez-vous me le donner en réponse à ce message ? Merci, FADE Barbers") + '">lui écrire</a>' : "") + ', puis saisissez-le :</p>' +
+            '<input class="tel-in" type="tel" inputmode="tel" autocomplete="off" placeholder="06 12 34 56 78" value="' + esc(pk.tel || "") + '" data-act="tel" data-id="' + esc(o.id) + '" style="width:100%;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;margin:6px 0">';
+        }
         if (!pk.chargement && (o.mode !== "relais" || pk.choix)) h += o.demo ? '<p class="hint">Exemple : étiquette d’essai gratuite (transporteur de test). En vrai, l’étiquette Mondial Relay est payée sur le compte Sendcloud.</p>' : '<p class="hint">L’étiquette est payée sur le compte Sendcloud' + (pk.prix ? " (environ " + money(pk.prix) + ")" : "") + ".</p>";
         h += '<div class="actions"><button class="btn" data-act="pickcancel" data-id="' + esc(o.id) + '">Annuler</button><button class="btn btn--dark" data-act="create" data-id="' + esc(o.id) + '"' + (pk.chargement || (o.mode === "relais" && !pk.choix) ? " disabled" : "") + ">Créer l’étiquette</button></div></div>";
         return h + "</article>";
@@ -295,10 +299,13 @@
       }).catch(function () { pkd.erreur = "Pas de connexion internet ?"; render(); });
     }
     else if (act === "create") {
-      var pk2 = pick[o.id] || {}; t.disabled = true; t.textContent = "Création…";
-      api("label", { id: o.id, point: pk2.choix || "" }).then(function (j) {
+      var pk2 = pick[o.id] || {};
+      if (!o.tel && !String(pk2.tel || "").trim()) { pk2.erreur = "Saisissez d’abord le téléphone du client."; render(); return; }
+      t.disabled = true; t.textContent = "Création…";
+      api("label", { id: o.id, point: pk2.choix || "", tel: pk2.tel || "" }).then(function (j) {
         if (j._status === 401) return loginView("Reconnectez-vous.");
         if (!j.ok) { pk2.erreur = j.error || "Erreur, réessayez"; render(); return; }
+        if (pk2.tel && !o.tel) o.tel = pk2.tel;
         delete pick[o.id]; o.parcel = j.parcel; o.suivi = j.suivi || o.suivi; o.tlink = j.tlink || ""; o.transporteur = j.transporteur || "";
         render(); toast("Étiquette créée : appuyez sur « Imprimer l’étiquette »");
       }).catch(function () { pk2.erreur = "Pas de connexion internet ?"; render(); });
@@ -312,6 +319,10 @@
     else if (act === "ship") { openShip = openShip === o.id ? null : o.id; render(); }
     else if (act === "retire") { t.disabled = true; setState(o.id, "retire"); }
     else if (act === "undo") { t.disabled = true; setState(o.id, "a_faire"); }
+  });
+  app.addEventListener("input", function (e) {
+    var t = e.target; if (!t || t.dataset.act !== "tel") return;
+    if (pick[t.dataset.id]) { pick[t.dataset.id].tel = t.value; pick[t.dataset.id].erreur = ""; }
   });
   app.addEventListener("submit", function (e) {
     var f = e.target.closest(".ship-form"); if (!f) return;
