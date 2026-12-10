@@ -40,7 +40,7 @@
   }
 
   /* ---------- panier ---------- */
-  var cart = (store(CART_KEY) || []).filter(function (l) { return l && byId(l.id) && l.qty > 0; });
+  var cart = (store(CART_KEY) || []).filter(function (l) { return l && byId(l.id) && !byId(l.id).soldOut && l.qty > 0; });
   var shipId = store(SHIP_KEY) || "relais";
   /* Rappel par e-mail si le paiement n'est pas fini : seulement si le client coche la case (accord). */
   var remind = store(REM_KEY) || { on: false, mail: "" };
@@ -68,7 +68,7 @@
     if (!raw || cart.length) return false;
     raw.split(",").slice(0, 10).forEach(function (x) {
       var a = x.split(":"), p = byId(a[0]), q = Math.min(99, Math.floor(+a[1]));
-      if (p && !p.hidden && q > 0 && !cart.some(function (l) { return l.id === p.id; })) cart.push({ id: p.id, qty: q });
+      if (p && !p.hidden && !p.soldOut && q > 0 && !cart.some(function (l) { return l.id === p.id; })) cart.push({ id: p.id, qty: q });
     });
     if (cart.length) store(CART_KEY, cart);
     return cart.length > 0;
@@ -87,6 +87,7 @@
   function addToCart(id, qty, silent) {
     qty = Math.max(1, qty || 1);
     var line = cart.filter(function (l) { return l.id === id; })[0], p = byId(id);
+    if (!p || p.soldOut) return; // rupture de stock : jamais dans le panier
     if (line) line.qty = Math.min(99, line.qty + qty); else cart.push({ id: id, qty: qty });
     track("ajout-panier", { produit: p.name, quantite: qty, prix: p.price, page: location.pathname });
     saveCart();
@@ -103,7 +104,7 @@
     var has = function (id) { return cart.some(function (l) { return l.id === id; }); };
     if (has("kit-airbrush")) return "";
     var kit = byId("kit-airbrush"), from = has("airbrush") ? "airbrush" : has("coloration-noir") ? "coloration-noir" : null;
-    if (!kit || !from) return "";
+    if (!kit || kit.soldOut || !from) return "";
     var both = has("airbrush") && has("coloration-noir");
     var diff = both ? byId("airbrush").price + byId("coloration-noir").price - kit.price : kit.price - byId(from).price;
     var txt = both ? "Le kit contient les deux : économisez " + money(diff) + "." : from === "airbrush" ? "L'airbrush s'utilise avec la coloration. Prenez le kit : + " + money(diff) + "." : "Avec l'airbrush, c'est plus régulier. Passez au kit : + " + money(diff) + ".";
@@ -121,7 +122,7 @@
     if (!body) return;
     foot.hidden = !n;
     if (!n) {
-      body.innerHTML = '<div class="empty"><p>Votre panier est vide.</p><a class="btn" href="produit-kit-airbrush">Voir le kit</a></div>';
+      body.innerHTML = '<div class="empty"><p>Votre panier est vide.</p><a class="btn" href="boutique">Voir la boutique</a></div>';
     } else {
       var sub = subtotal(), s = ship(), sc = shipCost(s, sub);
       body.innerHTML = meter(sub) + cart.map(function (l) {
@@ -459,5 +460,5 @@
   var page = document.body.dataset.page;
   if (pages[page]) pages[page]();
   if ((restored || /[?&]annule=1/.test(location.search)) && cart.length) openCart();
-  addEventListener("pageshow", function (e) { if (e.persisted) { cart = (store(CART_KEY) || []).filter(function (l) { return byId(l.id); }); renderCart(); } });
+  addEventListener("pageshow", function (e) { if (e.persisted) { cart = (store(CART_KEY) || []).filter(function (l) { return byId(l.id) && !byId(l.id).soldOut; }); renderCart(); } });
 })();

@@ -25,6 +25,7 @@ g.FADE_PRODUCTS = [
     name: "Kit Airbrush",
     category: "coffret",
     price: 94.99,
+    soldOut: true, // rupture de stock (10/12/2026) : plus achetable, la page affiche « bientôt de retour »
     compareAt: 100.98, // airbrush 74,99 € + coloration 25,99 € achetés séparément
     ship: { livraison: 6.99, relais: 4.99 }, // colis plus lourd : domicile 6,99 €, point relais 4,99 €
     size: "Airbrush + coloration Noir 60 ml",
@@ -44,6 +45,7 @@ g.FADE_PRODUCTS = [
     poids: 500, // grammes, produit seul (pesé le 08/12) ; +100 g d\'emballage ajoutés une fois par colis
     name: "Airbrush FADE",
     category: "accessoire",
+    soldOut: true, // rupture de stock (10/12/2026) : plus achetable, la page affiche « bientôt de retour »
     price: 74.99, // depuis le 08/12/2026 (70 € avant) : pas de prix barré
     ship: { livraison: 6.99, relais: 4.99 },
     size: "Sans fil, livré avec son flacon",

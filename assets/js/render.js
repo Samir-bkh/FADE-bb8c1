@@ -17,9 +17,9 @@
   function card(p, CFG) {
     var url = "produit-" + p.id;
     return '<article class="card"><a class="card-media" href="' + url + '"><img src="' + p.image + '" alt="' + esc(p.name) + '" width="600" height="600" loading="lazy" decoding="async">' +
-      (p.badge ? '<span class="tag">' + esc(p.badge) + "</span>" : "") + "</a>" +
+      (p.soldOut ? '<span class="tag tag--out">Rupture de stock</span>' : p.badge ? '<span class="tag">' + esc(p.badge) + "</span>" : "") + "</a>" +
       '<div class="card-body"><h3><a href="' + url + '">' + esc(p.name) + "</a></h3><p>" + esc(p.size) + "</p>" +
-      '<div class="card-buy">' + price(p) + '<button class="btn btn--sm" type="button" data-add="' + p.id + '" aria-label="Ajouter ' + esc(p.name) + ' au panier">Ajouter</button></div></div></article>';
+      '<div class="card-buy">' + price(p) + (p.soldOut ? '<button class="btn btn--sm" type="button" disabled>Bientôt de retour</button>' : '<button class="btn btn--sm" type="button" data-add="' + p.id + '" aria-label="Ajouter ' + esc(p.name) + ' au panier">Ajouter</button>') + '</div></div></article>';
   }
 
   function clip(name, label, cls) {
@@ -92,12 +92,12 @@
     slides.splice(1, 0, '<div class="slide">' + clip(p.video, "", "clip--fill") + "</div>");
     var inci = p.warning ? '<details class="acc"><summary>Composition et précautions</summary><p>' + (CFG.legal.inci ? "<b>Ingrédients :</b> " + esc(CFG.legal.inci) + "<br>" : 'La liste des ingrédients figure sur l\'étiquette. Nous vous l\'envoyons avant achat sur simple demande : <a href="mailto:' + CFG.email + '?subject=Composition%20coloration">' + CFG.email + "</a>.<br>") + esc(p.warning) + "</p></details>" : "";
     var others = all.filter(function (x) { return x.id !== p.id && !x.hidden; }).slice(0, 3);
-    return '<div class="pdp"><div class="gallery">' + (p.badge ? '<span class="tag tag--pdp">' + esc(p.badge) + "</span>" : "") + '<div class="slides" id="slides" tabindex="0" aria-label="Photos et vidéo">' + slides.join("") + '</div><div class="dots" aria-hidden="true">' + slides.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div></div>" +
+    return '<div class="pdp"><div class="gallery">' + (p.soldOut ? '<span class="tag tag--pdp tag--out">Rupture de stock</span>' : p.badge ? '<span class="tag tag--pdp">' + esc(p.badge) + "</span>" : "") + '<div class="slides" id="slides" tabindex="0" aria-label="Photos et vidéo">' + slides.join("") + '</div><div class="dots" aria-hidden="true">' + slides.map(function (_, i) { return "<i" + (i ? "" : ' class="on"') + "></i>"; }).join("") + "</div></div>" +
       '<div class="pdp-info"><div class="pdp-head"><h1>' + esc(p.name) + '</h1>' + price(p) + "</div>" +
       '<p class="ship-line">' + shipLine(p, CFG) + "</p>" +
       '<p class="promise">' + esc(p.promise) + "</p>" +
       '<ul class="ticks">' + p.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" +
-      '<div class="buy-row" id="buy-row"><div class="qty"><button type="button" id="q-minus" aria-label="Diminuer la quantité">−</button><output id="q-val" aria-live="polite">1</output><button type="button" id="q-plus" aria-label="Augmenter la quantité">+</button></div><button class="btn btn--buy" type="button" id="add-btn">Ajouter au panier</button></div>' +
+      (p.soldOut ? '<p class="stock-note">Rupture de stock. Ce produit revient bientôt.</p>' : "") + '<div class="buy-row" id="buy-row"' + (p.soldOut ? ' hidden' : '') + '><div class="qty"><button type="button" id="q-minus" aria-label="Diminuer la quantité">−</button><output id="q-val" aria-live="polite">1</output><button type="button" id="q-plus" aria-label="Augmenter la quantité">+</button></div><button class="btn btn--buy" type="button" id="add-btn">Ajouter au panier</button></div>' +
       '<ul class="facts"><li>Expédié sous 48 h ouvrées</li><li>Carte, Apple Pay ou Google Pay</li><li>Droit de rétractation de 14 jours</li></ul>' + rating(CFG) +
       '<div class="accs"><details class="acc" open><summary>Dans la boîte</summary><ul>' + p.included.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></details>" +
       '<details class="acc"><summary>Mode d\'emploi</summary><ol>' + p.usage.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ol></details>" + inci +
@@ -107,7 +107,7 @@
       '<section class="band"><div class="wrap two"><div><h2>Avant, après.</h2><p class="lead">Même client, même séance au salon. Faites glisser.</p></div>' + compare() + "</div></section>" +
       '<section class="band band--grey"><div class="wrap narrow"><h2>Vos questions</h2>' + faq(FAQ) + "</div></section>" +
       '<section class="band"><div class="wrap"><h2>À voir aussi</h2><div class="grid">' + others.map(function (x) { return card(x, CFG); }).join("") + "</div></div></section>" +
-      '<div class="sticky-buy" id="sticky-buy"><div><b>' + esc(p.name) + "</b>" + price(p) + '</div><button class="btn btn--buy" type="button" id="sb-add">Ajouter</button></div>';
+      '<div class="sticky-buy" id="sticky-buy"><div><b>' + esc(p.name) + "</b>" + price(p) + '</div>' + (p.soldOut ? '<button class="btn btn--buy" type="button" id="sb-add" disabled>Bientôt de retour</button>' : '<button class="btn btn--buy" type="button" id="sb-add">Ajouter</button>') + '</div>';
   }
 
   var R = { money: money, esc: esc, card: card, clip: clip, tests: tests, compare: compare, golfes: golfes, story: story, zigzag: zigzag, rating: rating, faq: faq, FAQ: FAQ, product: product, price: price, shipLine: shipLine };
