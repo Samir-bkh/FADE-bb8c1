@@ -40,6 +40,9 @@ export default async (req) => {
     client_reference_id: orderNo,
     phone_number_collection: { enabled: true },
     billing_address_collection: "auto",
+    // Champ « Ajouter un code promo » sur la page Stripe (ex. FADE10 de la carte fidélité).
+    // Les codes se créent dans Stripe : Catalogue de produits → Coupons.
+    allow_promotion_codes: true,
     line_items: lines.map((l) => ({
       quantity: l.qty,
       price_data: {
